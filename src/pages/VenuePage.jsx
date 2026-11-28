@@ -14,7 +14,7 @@ import {
 import { toast } from "sonner";
 import { venueRequest, venueMoney, venueDays } from "@/services/venueService";
 import { useAuth } from "@/contexts/AuthContext";
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,6 @@ import { Button } from "@/components/ui/button";
 import VenueBooking from "@/components/venues/VenueBooking";
 import VenueEvents from "@/components/venues/VenueEvents";
 import VenuePhotoViewer from "@/components/venues/VenuePhotoViewer";
-import logo from "@/assets/MMP logo.svg";
 import "@/styles/venue-page.css";
 
 // Each area uses CSS grid lines: row start / column start / row end / column end.
@@ -40,41 +39,6 @@ const photoLayouts = [
   ["1/1/4/8", "1/8/3/13", "4/1/7/4", "4/4/6/8", "3/8/7/13", "6/4/7/8"],
   ["1/1/4/8", "1/8/3/13", "4/1/7/4", "4/4/6/8", "3/8/6/13", "6/4/7/8", "6/8/7/13"],
 ];
-
-export function VenueHeader() {
-  const { isAuthenticated } = useAuth();
-  return (
-    <header className="border-b border-border/50 bg-background/90 backdrop-blur-xl relative z-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center gap-3 sm:gap-8">
-        <Link to="/" aria-label="MapMyParty home" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <img src={logo} alt="MapMyParty" className="h-8 w-8 object-contain sm:h-14 sm:w-14" />
-        </Link>
-        <nav aria-label="Venue navigation" className="ml-auto flex items-center gap-4 sm:gap-6 text-sm font-medium whitespace-nowrap">
-          <Link to="/browse-events" className="hidden sm:inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
-            Events
-          </Link>
-          <Link to="/venues" className="inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-[#EC4899] decoration-2 underline-offset-8">
-            Venues
-          </Link>
-          <Link to="/organizer/venues" className="hidden md:inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
-            List your venue
-          </Link>
-        </nav>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          <ThemeToggle presentation="navbar" className="h-11 w-11 border-0 bg-transparent shadow-none hover:bg-transparent hover:text-[#EC4899] [&_svg]:size-5" />
-          {!isAuthenticated && (
-            <Link
-              to="/auth"
-              className="inline-flex min-h-10 items-center justify-center rounded-full border border-border px-4 sm:px-5 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Sign in
-            </Link>
-          )}
-        </div>
-      </div>
-    </header>
-  );
-}
 
 function VenueReviews({ venueId, preview }) {
   const { user } = useAuth();
@@ -253,6 +217,9 @@ function VenueReviews({ venueId, preview }) {
 export function VenueSurface({ venue, preview = false }) {
   const [viewer, setViewer] = useState(null);
   const photos = venue.media.filter((m) => m.kind === "GALLERY");
+  const [galleryOffset, setGalleryOffset] = useState(0);
+  const lastOffset = Math.max(0, photos.length - 7);
+  const firstPhoto = Math.min(galleryOffset, lastOffset);
   const covers = Object.fromEntries(
     venue.media.filter((m) => m.kind !== "GALLERY").map((m) => [m.kind, m.url]),
   );
@@ -308,7 +275,7 @@ export function VenueSurface({ venue, preview = false }) {
       : `${venue.name} ${venue.fullAddress}`;
   return (
     <div className="venue-page min-h-screen relative bg-background text-foreground">
-      <VenueHeader />
+      <Header forceMainHeader />
       {preview && (
         <p className="text-center p-3 bg-secondary">
           Organizer preview · {venue.status}
@@ -510,20 +477,30 @@ export function VenueSurface({ venue, preview = false }) {
                     {photos.length} curated views
                   </span>
                 </h2>
+                {lastOffset > 0 && (
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="hover:bg-transparent" aria-label="Previous gallery photo" disabled={firstPhoto === 0} onClick={() => setGalleryOffset(firstPhoto - 1)}>
+                      <ChevronLeft />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="hover:bg-transparent" aria-label="Next gallery photo" disabled={firstPhoto === lastOffset} onClick={() => setGalleryOffset(firstPhoto + 1)}>
+                      <ChevronRight />
+                    </Button>
+                  </div>
+                )}
               </div>
               <div className="venue-photo-mosaic grid grid-cols-12 auto-rows-[52px] sm:auto-rows-[68px] gap-2 empty:hidden">
-                {photos.slice(0, 7).map((photo, index) => (
+                {photos.slice(firstPhoto, firstPhoto + 7).map((photo, index) => (
                   <button
                     key={photo.id}
                     style={{ gridArea: photoLayouts[Math.min(photos.length, 7)][index] }}
                     className="group relative min-w-0 min-h-0 overflow-hidden rounded-lg border border-white/[0.08] hover:border-white/30 transition-colors duration-500 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    aria-label={`Open ${venue.name} photo ${index + 1}`}
-                    onClick={(event) => { galleryTriggerRef.current = event.currentTarget; setViewer({ kind: "photo", index }); }}
+                    aria-label={`Open ${venue.name} photo ${firstPhoto + index + 1}`}
+                    onClick={(event) => { galleryTriggerRef.current = event.currentTarget; setViewer({ kind: "photo", index: firstPhoto + index }); }}
                   >
                     <img
                       src={photo.url}
                       alt={
-                        `${venue.name} photo ${index + 1}`
+                        `${venue.name} photo ${firstPhoto + index + 1}`
                       }
                       className="w-full h-full object-cover object-[center_25%] motion-safe:transition-all motion-safe:duration-500 motion-safe:[transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.035]"
                       loading="lazy"
@@ -581,22 +558,6 @@ export function VenueSurface({ venue, preview = false }) {
           </div>
           <VenueBooking venue={venue} preview={preview} />
         </div>
-        <section className="theme-card rounded-2xl p-6 sm:p-8 mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div>
-            <h2 className="text-xl font-semibold">
-              Your venue belongs on MapMyParty.
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Show your space, share your menu and welcome new guests.
-            </p>
-          </div>
-          <Link
-            to="/organizer/venues"
-            className="cta-primary rounded-full px-6 py-3 text-center text-sm font-semibold shrink-0"
-          >
-            List your venue
-          </Link>
-        </section>
       </main>
       <footer className="border-t border-border/50 py-6 px-4 text-center text-xs text-muted-foreground">
         © MapMyParty ·{" "}

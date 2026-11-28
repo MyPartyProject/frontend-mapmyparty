@@ -457,7 +457,11 @@ try {
     code: "Escape",
   });
   await until("!document.querySelector('[role=dialog]')");
-  await evaluate("document.querySelector('#photos-section button').click()");
+  await evaluate("document.querySelector('[aria-label=\"Next gallery photo\"]').click()");
+  await until("document.querySelector('.venue-photo-mosaic button')?.ariaLabel.endsWith('photo 2')");
+  await evaluate("document.querySelector('[aria-label=\"Previous gallery photo\"]').click()");
+  await until("document.querySelector('.venue-photo-mosaic button')?.ariaLabel.endsWith('photo 1')");
+  await evaluate("document.querySelector('.venue-photo-mosaic button').click()");
   await until("!!document.querySelector('[role=dialog] img')");
   await send("Input.dispatchKeyEvent", {
     type: "keyDown",

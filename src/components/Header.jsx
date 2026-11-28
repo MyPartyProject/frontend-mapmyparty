@@ -481,7 +481,8 @@ const Header = ({
   const mobileSectionLabelClass =
     "px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground";
   const mobileLogoutButtonClass =
-    "h-11 w-full justify-start gap-3 rounded-xl border border-border/45 bg-card/65 px-3 text-left text-sm font-medium text-destructive hover:border-destructive/45 hover:bg-destructive/10 hover:text-destructive active:scale-[0.99]";
+    "h-11 w-full justify-start gap-3 rounded-xl border border-border/45 bg-card/65 px-3 text-left text-sm font-medium text-destructive hover:text-destructive active:scale-[0.99] " +
+    (isLandingPage ? "hover:bg-card/65" : "hover:border-destructive/45 hover:bg-destructive/10");
   const navLinkClass = isLandingPage
     ? "text-[15px] font-medium text-white/80 transition-colors duration-200 hover:text-white light:text-muted-foreground light:hover:text-foreground"
     : "text-[15px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground";
@@ -501,6 +502,10 @@ const Header = ({
     "rounded-xl border border-border/50 bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-xl";
   const dropdownItemClass =
     "cursor-pointer hover:bg-muted/55 focus:bg-muted/55";
+
+  const logoutItemClass = isLandingPage
+    ? "cursor-pointer text-destructive focus:bg-transparent focus:text-destructive focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    : `${dropdownItemClass} text-destructive focus:text-destructive`;
 
   const renderSearchDropdown = (isMobile = false) => {
     if (!searchOpen || normalizedSearchQuery.length < HEADER_SEARCH_MIN_LENGTH) {
@@ -756,7 +761,7 @@ const Header = ({
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={handleLogout}
-                        className={`${dropdownItemClass} text-destructive focus:text-destructive`}
+                        className={logoutItemClass}
                       >
                         <LogOut className="mr-2 h-4 w-4" />
                         Logout
@@ -797,7 +802,7 @@ const Header = ({
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={handleLogout}
-                      className={`${dropdownItemClass} text-destructive focus:text-destructive`}
+                      className={logoutItemClass}
                     >
                       <LogOut className="mr-2 h-4 w-4" />
                       Logout
@@ -820,12 +825,14 @@ const Header = ({
                     variant="ghost"
                     size="icon"
                     onClick={handleLogout}
-                    className={`${actionButtonClass} text-destructive hover:text-destructive`}
+                    className={isLandingPage
+                      ? "group relative h-[42px] w-[42px] shrink-0 rounded-full border border-white/15 bg-black/40 text-destructive hover:bg-black/40 hover:text-destructive light:border-border light:bg-card light:hover:bg-card"
+                      : `${actionButtonClass} text-destructive hover:text-destructive`}
                     aria-label="Logout"
-                    title="Logout"
+                    title={isLandingPage ? undefined : "Logout"}
                   >
                     <LogOut className="h-4 w-4" />
-                    <span className={tooltipClass}>Logout</span>
+                    <span aria-hidden="true" className={tooltipClass}>Logout</span>
                   </Button>
                 </>
               )}

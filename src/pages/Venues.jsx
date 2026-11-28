@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { venueRequest, venuePath } from "@/services/venueService";
-import { VenueHeader } from "./VenuePage";
+import Header from "@/components/Header";
 import "@/styles/venue-discovery.css";
 
 const quickTypes = ["Bar", "Rooftop", "Lounge", "Club"];
@@ -71,7 +71,7 @@ export default function Venues() {
   const results = isPlaceholderData ? undefined : data;
   return (
     <div className="venue-page min-h-screen bg-background text-foreground">
-      <VenueHeader />
+      <Header forceMainHeader />
       <main className="venue-discovery">
         <div className="mx-auto max-w-[1280px] px-[20px] pb-[80px] pt-[32px] sm:px-[32px] sm:pt-[56px] lg:px-[40px]">
           <header className="mx-auto mb-[40px] max-w-[896px] text-center sm:mb-[48px]">

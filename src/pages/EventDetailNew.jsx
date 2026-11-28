@@ -1760,14 +1760,14 @@ const EventDetailNew = () => {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-bold text-white lg:text-2xl light:text-foreground">Event Gallery</h2>
                 {galleryImages.length > 1 && (
-                  <div className="flex items-center gap-1 rounded-full border border-gray-700/80 bg-gray-900/80 p-1 shadow-lg shadow-black/20 backdrop-blur light:border-border light:bg-surface light:shadow-black/5">
+                  <div className="flex items-center gap-1 p-1">
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       onClick={() => slideGallery(-1)}
                       disabled={!galleryScrollState.canScrollLeft}
-                      className="h-8 w-8 rounded-full text-white hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35 light:text-foreground light:hover:bg-muted light:hover:text-foreground"
+                      className="h-8 w-8 text-white hover:bg-transparent hover:text-white disabled:opacity-35 light:text-foreground light:hover:text-foreground"
                       aria-label="Scroll gallery left"
                     >
                       <ChevronLeft className="h-4 w-4" />
@@ -1778,7 +1778,7 @@ const EventDetailNew = () => {
                       size="icon"
                       onClick={() => slideGallery(1)}
                       disabled={!galleryScrollState.canScrollRight}
-                      className="h-8 w-8 rounded-full text-white hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35 light:text-foreground light:hover:bg-muted light:hover:text-foreground"
+                      className="h-8 w-8 text-white hover:bg-transparent hover:text-white disabled:opacity-35 light:text-foreground light:hover:text-foreground"
                       aria-label="Scroll gallery right"
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -2541,7 +2541,7 @@ const EventDetailNew = () => {
                   e.stopPropagation();
                   showPreviousImage();
                 }}
-                className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 rounded-full h-12 w-12 p-0 light:text-foreground light:hover:bg-muted"
+                className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 text-white hover:bg-transparent hover:text-white h-12 w-12 p-0 light:text-foreground light:hover:text-foreground"
                 aria-label="Previous image"
               >
                 <ChevronLeft className="h-7 w-7" />
@@ -2552,7 +2552,7 @@ const EventDetailNew = () => {
                   e.stopPropagation();
                   showNextImage();
                 }}
-                className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 rounded-full h-12 w-12 p-0 light:text-foreground light:hover:bg-muted"
+                className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 text-white hover:bg-transparent hover:text-white h-12 w-12 p-0 light:text-foreground light:hover:text-foreground"
                 aria-label="Next image"
               >
                 <ChevronRight className="h-7 w-7" />

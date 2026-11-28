@@ -57,8 +57,8 @@ export default function VenuePhotoViewer({ photos, venueName, startIndex, return
             ))}
           </CarouselContent>
           {photos.length > 1 && <>
-            <CarouselPrevious className="inline-flex left-4 h-11 w-11 bg-black/60 border-white/25 text-white hover:bg-black/80 hover:text-white" />
-            <CarouselNext className="inline-flex right-4 h-11 w-11 bg-black/60 border-white/25 text-white hover:bg-black/80 hover:text-white" />
+            <CarouselPrevious variant="ghost" className="inline-flex left-4 h-11 w-11 text-white hover:bg-transparent hover:text-white" />
+            <CarouselNext variant="ghost" className="inline-flex right-4 h-11 w-11 text-white hover:bg-transparent hover:text-white" />
           </>}
         </Carousel>
         <p className={gallery ? "pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs text-white tabular-nums" : "hidden sm:block py-3 text-center text-xs text-muted-foreground tabular-nums"} aria-live="polite">{gallery ? String(index + 1).padStart(2, "0") : index + 1} / {gallery ? String(photos.length).padStart(2, "0") : photos.length}</p>
