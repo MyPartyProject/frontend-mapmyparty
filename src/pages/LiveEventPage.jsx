@@ -631,7 +631,7 @@ const LiveEventPage = ({ embedded = false }) => {
               value={offPlatformForm.recipientName}
               onChange={(e) => setOffPlatformForm((current) => ({ ...current, recipientName: e.target.value }))}
               placeholder="e.g. John Doe"
-              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-amber-400/50 light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
+              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-ring light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
             />
             </div>
 
@@ -642,7 +642,7 @@ const LiveEventPage = ({ embedded = false }) => {
               value={offPlatformForm.ticketLabel}
               onChange={(e) => setOffPlatformForm((current) => ({ ...current, ticketLabel: e.target.value }))}
               placeholder="e.g. VIP / Backstage"
-              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-amber-400/50 light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
+              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-ring light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
             />
             </div>
 
@@ -654,7 +654,7 @@ const LiveEventPage = ({ embedded = false }) => {
                 min={1}
                 value={offPlatformForm.members}
                 onChange={(e) => setOffPlatformForm((current) => ({ ...current, members: e.target.value }))}
-                className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 light:border-border light:bg-muted light:text-foreground"
+                className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-ring light:border-border light:bg-muted light:text-foreground"
               />
               </div>
               <div className="min-w-0">
@@ -665,7 +665,7 @@ const LiveEventPage = ({ embedded = false }) => {
                 step="0.01"
                 value={offPlatformForm.price}
                 onChange={(e) => setOffPlatformForm((current) => ({ ...current, price: e.target.value }))}
-                className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 light:border-border light:bg-muted light:text-foreground"
+                className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-ring light:border-border light:bg-muted light:text-foreground"
               />
               </div>
             </div>
@@ -676,7 +676,7 @@ const LiveEventPage = ({ embedded = false }) => {
               type="datetime-local"
               value={offPlatformForm.checkinTime}
               onChange={(e) => setOffPlatformForm((current) => ({ ...current, checkinTime: e.target.value }))}
-              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 light:border-border light:bg-muted light:text-foreground"
+              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white focus:outline-none focus:ring-2 focus:ring-ring light:border-border light:bg-muted light:text-foreground"
             />
             </div>
 
@@ -687,7 +687,7 @@ const LiveEventPage = ({ embedded = false }) => {
               value={offPlatformForm.notes}
               onChange={(e) => setOffPlatformForm((current) => ({ ...current, notes: e.target.value }))}
               placeholder="Any optional notes"
-              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-none light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
+              className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-ring resize-none light:border-border light:bg-muted light:text-foreground light:placeholder:text-muted-foreground"
             />
             </div>
           </div>

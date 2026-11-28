@@ -728,7 +728,7 @@ export default function BrowseEvents({ showPublicHeader = false }) {
       rel="noopener noreferrer"
       className={`group block h-full ${MOBILE_EVENT_ITEM_CLASS}`}
     >
-      <article className="relative h-full min-h-[11.25rem] overflow-hidden rounded-lg border border-border/50 bg-card shadow-[var(--shadow-card)] transition-all duration-500 hover:-translate-y-1 hover:border-border hover:shadow-[var(--shadow-elegant)] light:border-border light:shadow-none light:duration-200 light:hover:-translate-y-0.5 light:hover:border-[#C99774] light:hover:shadow-none light:group-focus-visible:border-[#C99774]">
+      <article className="relative h-full min-h-[11.25rem] overflow-hidden rounded-lg border border-border/50 bg-card shadow-[var(--shadow-card)] transition-all duration-500 hover:-translate-y-1 hover:border-border hover:shadow-[var(--shadow-elegant)] light:border-border light:shadow-none light:duration-200 light:hover:-translate-y-0.5 light:hover:border-[#C99774] light:hover:shadow-none light:group-focus-visible:border-ring">
         <div className="absolute inset-0 overflow-hidden">
           <img
             src={getEventImage(event)}
@@ -747,7 +747,7 @@ export default function BrowseEvents({ showPublicHeader = false }) {
                 {event.subCategory || event.subcategory || event.category}
               </div>
             )}
-            <div className="inline-flex min-w-[4.75rem] shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-[0.68rem] font-bold leading-none tabular-nums text-accent shadow-[var(--shadow-card)] backdrop-blur-md light:shadow-none light:backdrop-blur-none light:text-accent-foreground light:group-hover:border-[#C99774] light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-focus-visible:border-[#C99774] light:group-focus-visible:bg-[#C99774] light:group-focus-visible:text-foreground">
+            <div className="inline-flex min-w-[4.75rem] shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-[0.68rem] font-bold leading-none tabular-nums text-accent shadow-[var(--shadow-card)] backdrop-blur-md light:shadow-none light:backdrop-blur-none light:text-accent-foreground light:group-hover:border-[#C99774] light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-focus-visible:border-ring light:group-focus-visible:bg-[#C99774] light:group-focus-visible:text-foreground">
               {getEventPriceDisplay(event)}
             </div>
           </div>
@@ -773,7 +773,7 @@ export default function BrowseEvents({ showPublicHeader = false }) {
             </div>
             <div className="mt-3 flex items-center justify-between gap-2.5">
               <span className="h-px flex-1 bg-gradient-to-r from-border/70 via-border/30 to-transparent" />
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/40 bg-card/75 px-3 py-1.5 text-[0.68rem] font-semibold text-foreground shadow-[var(--shadow-card)] backdrop-blur-md transition-all duration-300 group-hover:border-border group-hover:bg-primaryCTA group-hover:text-primary-foreground light:bg-card/95 light:shadow-none light:backdrop-blur-none light:duration-200 light:group-hover:border-[#C99774] light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-focus-visible:border-[#C99774] light:group-focus-visible:bg-[#C99774] light:group-focus-visible:text-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/40 bg-card/75 px-3 py-1.5 text-[0.68rem] font-semibold text-foreground shadow-[var(--shadow-card)] backdrop-blur-md transition-all duration-300 group-hover:border-border group-hover:bg-primaryCTA group-hover:text-primary-foreground light:bg-card/95 light:shadow-none light:backdrop-blur-none light:duration-200 light:group-hover:border-[#C99774] light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-focus-visible:border-ring light:group-focus-visible:bg-[#C99774] light:group-focus-visible:text-foreground">
                 View Details
                 <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
@@ -897,7 +897,7 @@ export default function BrowseEvents({ showPublicHeader = false }) {
 
                           <div className={`mt-3 ${isSideCard ? "hidden" : ""}`}>
                             <Button asChild variant="accent"
-                              className="h-9 w-fit rounded-[10px] px-4 text-[13px] font-semibold shadow-[var(--shadow-accent)] transition-all duration-200 hover:shadow-[var(--shadow-elegant)] sm:h-10 sm:rounded-full sm:px-5 sm:text-sm light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-hover:shadow-none light:focus-visible:ring-[#C99774]"
+                              className="h-9 w-fit rounded-[10px] px-4 text-[13px] font-semibold shadow-[var(--shadow-accent)] transition-all duration-200 hover:shadow-[var(--shadow-elegant)] sm:h-10 sm:rounded-full sm:px-5 sm:text-sm light:group-hover:bg-[#C99774] light:group-hover:text-foreground light:group-hover:shadow-none light:focus-visible:ring-ring"
                             >
                               <span>
                                 View Details

@@ -1,0 +1,93 @@
+@font-face {
+  font-family: "Discovery Fraunces";
+  src: url("https://fonts.gstatic.com/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Discovery Jakarta";
+  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.venue-discovery {
+  --base: hsl(var(--background));
+  --surface: hsl(var(--card));
+  --hover: hsl(var(--accent));
+  --ink: hsl(var(--foreground));
+  --muted-ink: hsl(var(--muted-foreground));
+  --line: hsl(var(--border));
+  --category: #805538;
+  --glow: hsl(var(--accent));
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(ellipse 85% 48% at 50% -6%, var(--glow), var(--base));
+  font: 400 16px/1.5 "Discovery Jakarta", sans-serif;
+}
+.dark .venue-discovery {
+  --base: #120b14;
+  --surface: #1c1220;
+  --hover: #25182b;
+  --ink: #f7f3f8;
+  --muted-ink: #9e8fa4;
+  --line: rgb(255 255 255 / 8%);
+  --category: #c8a27a;
+  --glow: #241429;
+  background: radial-gradient(ellipse 85% 48% at 50% -6%, rgb(36 20 41 / 95%), rgb(24 13 28 / 55%) 55%, var(--base)), var(--base);
+}
+.venue-discovery :is(h1, h2) { font-family: "Discovery Fraunces", Georgia, serif; }
+.venue-discovery :is(input, select, button) { font-family: inherit; }
+.discovery-search {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.discovery-field { @apply flex min-w-0 items-center gap-[12px] px-[16px] py-[12px] md:py-[10px]; }
+.discovery-field + .discovery-field { @apply border-t md:border-l md:border-t-0; border-color: var(--line); }
+.discovery-field > svg { flex-shrink: 0; color: var(--muted-ink); }
+.discovery-field:focus-within > svg,
+.discovery-field:focus-within .discovery-label { color: var(--ink); }
+.discovery-label { @apply mb-[4px] block text-[10.5px] font-medium uppercase leading-none tracking-[0.08em]; color: var(--muted-ink); }
+.discovery-field.discovery-select { padding: 0; }
+.discovery-select .discovery-trigger {
+  height: auto; gap: 12px; padding: 12px 16px; border: 0; border-radius: 12px;
+  background: transparent; font-size: 14px; line-height: 20px;
+}
+.discovery-trigger > svg { color: var(--muted-ink); flex-shrink: 0; }
+.discovery-trigger > span > span:last-child { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.discovery-trigger:hover, .discovery-trigger[data-state="open"] { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.discovery-trigger:focus { box-shadow: none; }
+.discovery-trigger[data-state="open"] > svg:last-child { transform: rotate(180deg); }
+.discovery-menu[role="listbox"] {
+  width: var(--radix-select-trigger-width);
+  max-height: min(320px, var(--radix-select-content-available-height));
+  border-radius: 14px; padding: 3px;
+  box-shadow: none;
+  animation: none;
+  font-family: "Discovery Jakarta", sans-serif;
+}
+.dark .discovery-menu { background: #25182b; color: #f7f3f8; border-color: #51374b; }
+.discovery-menu [role="option"] { border-radius: 8px; min-height: 40px; cursor: pointer; font-size: 14px; }
+.discovery-menu [role="option"][data-state="checked"] { font-weight: 600; }
+.discovery-menu [role="option"][data-highlighted] { color: inherit; background: rgb(181 88 132 / 18%); }
+@media (min-width: 768px) { .discovery-select .discovery-trigger { padding-block: 10px; } }
+.discovery-pill, .discovery-control, .discovery-arrow {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted-ink);
+}
+.discovery-pill:hover, .discovery-control:hover:enabled { background: var(--hover); color: var(--ink); }
+.discovery-pill[aria-pressed="true"], .discovery-card:hover .discovery-arrow {
+  color: var(--ink);
+  background: rgb(142 66 102 / 25%);
+  border-color: rgb(181 88 132 / 50%);
+}
+.discovery-card { background: var(--surface); }
+html:not(.dark) .venue-discovery .discovery-card { background: #fdfbf8; }
+.dark .discovery-card:hover { background: color-mix(in srgb, var(--surface), var(--hover) 50%); }
+.discovery-cover { background: var(--base); }
+.discovery-control { font-weight: 500; }
+.venue-discovery nav .discovery-control { @apply rounded-xl px-[16px] py-[8px] text-[12px]/[16px] disabled:opacity-40 sm:text-[14px]/[20px]; }
+.venue-discovery :focus-visible { outline: 2px solid var(--muted-ink); outline-offset: 2px; }
+.discovery-search input:focus { outline: none; box-shadow: none; background: transparent; }
+.discovery-search input:focus::placeholder { opacity: 0; }
+.discovery-field:has(input:focus-visible) .discovery-label { text-decoration: underline; text-underline-offset: 3px; }

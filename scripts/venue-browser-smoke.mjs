@@ -13,6 +13,7 @@ const chromePath =
   process.env.VENUE_TEST_CHROME ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "mmp-venue-browser-"));
+let savedDraft;
 const fixture = {
   id: "fixture-venue",
   name: "Brownstone Cafe",
@@ -132,7 +133,29 @@ const server = await createServer({
             data = { times: ["12:00", "12:30", "18:00"] };
           else if (url.pathname.endsWith("/reviews"))
             data = { items: [], total: 0, rating: null };
-          else if (url.pathname === "/api/organizer/venues" || url.pathname === '/api/public/venues')
+          else if (url.pathname === '/api/public/venues' && url.searchParams.has('includeFilters')) {
+            const params = url.searchParams;
+            const venues = [...Array.from({ length: 6 }, (_, i) => ({ ...fixture, id: 'cafe-' + i })), { ...fixture, id: 'bar', name: 'Late Bar', type: 'Bar', city: 'Mumbai' }];
+            const matches = venues.filter(v => (!params.get('city') || v.city === params.get('city')) &&
+              (!params.get('type') || v.type === params.get('type')) && v.name.toLowerCase().includes(params.get('q').toLowerCase()));
+            const page = Number(params.get('page')), limit = Number(params.get('limit'));
+            data = { items: matches.slice((page - 1) * limit, page * limit), total: matches.length, page, limit,
+              filterOptions: { cities: ['Bengaluru', 'Mumbai'], types: ['Bar', 'Cafe'] } };
+          } else if (url.pathname === '/api/organizer/venues' && req.method === 'POST') {
+            let body = '';
+            for await (const chunk of req) body += chunk;
+            savedDraft = { ...JSON.parse(body), id: 'location-draft', version: 0, status: 'DRAFT', media: [] };
+            data = savedDraft;
+          } else if (url.pathname === '/api/organizer/venues/location-draft') {
+            if (req.method === 'PUT') {
+              let body = '';
+              for await (const chunk of req) body += chunk;
+              savedDraft = { ...savedDraft, ...JSON.parse(body), version: savedDraft.version + 1 };
+            }
+            data = savedDraft;
+          } else if (url.pathname === '/api/organizer/venues' && savedDraft) {
+            data = { items: [fixture, savedDraft], total: 2, page: 1, limit: 12 };
+          } else if (url.pathname === "/api/organizer/venues" || url.pathname === '/api/public/venues')
             data = { items: [fixture], total: 1, page: 1, limit: 12 };
           else if (url.pathname === "/api/organizer/venues/fixture-venue")
             data = fixture;
@@ -244,6 +267,119 @@ try {
   };
   await send("Runtime.enable");
   await send("Page.enable");
+  await send('Page.navigate', { url: 'http://127.0.0.1:5187/__venue-check?directory' });
+  await until("document.querySelectorAll('.discovery-card').length === 6");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.discovery-cover'), '::after').content"), 'none');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.discovery-card')).borderTopWidth"), '0px');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.discovery-search')).backdropFilter"), 'none');
+  for (const theme of ['light', 'dark']) {
+    await evaluate(`document.documentElement.className='${theme}'`);
+    for (const [width, columns] of [[390, 1], [768, 2], [1440, 3]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.discovery-card').parentElement).gridTemplateColumns.split(' ').length"), columns);
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+      if (width === 1440) {
+        assert.equal(await evaluate("document.querySelector('.discovery-search').clientWidth + 2"), 896);
+        assert.equal(await evaluate("document.querySelector('.discovery-card').parentElement.clientWidth"), 1152);
+      }
+      const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      fs.writeFileSync(path.join(output, `directory-${theme}-${width}.png`), Buffer.from(shot.data, 'base64'));
+      if (width === 390) {
+        await evaluate("document.querySelector('[role=combobox][aria-label=\"Venue type\"]').focus()");
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown' });
+        await until("!!document.querySelector('[role=listbox] [role=option]')");
+        assert.ok(await evaluate("(() => { const r = document.querySelector('[role=listbox]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; })()"));
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End' });
+        await until("document.activeElement === Array.from(document.querySelectorAll('[role=option]')).at(-1)");
+        const menuShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+        fs.writeFileSync(path.join(output, `directory-menu-${theme}.png`), Buffer.from(menuShot.data, 'base64'));
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
+        await until("!document.querySelector('[role=listbox]')");
+      }
+    }
+  }
+  const clickDirectoryButton = label => evaluate(`Array.from(document.querySelectorAll('main button')).find(b => b.textContent === ${JSON.stringify(label)}).click()`);
+  await clickDirectoryButton('Next');
+  await until("document.querySelector('.discovery-card h2')?.textContent === 'Late Bar'");
+  await clickDirectoryButton('Bar');
+  const press = async key => {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key });
+  };
+  async function openMenu(selector) {
+    await until(`document.querySelector(${JSON.stringify(selector)})?.disabled === false`);
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+    await press('Enter');
+    await until("!!document.querySelector('[role=listbox] [role=option]')");
+  }
+  async function chooseOption(name) {
+    await evaluate(`Array.from(document.querySelectorAll('[role=option]')).find(el => el.textContent === ${JSON.stringify(name)}).focus()`);
+    await press('Enter');
+    await until("!document.querySelector('[role=listbox]')");
+  }
+  await until("document.querySelector('[role=combobox][aria-label=\"Venue type\"]').textContent.includes('Bar') && document.querySelector('main nav')?.textContent.includes('Page 1')");
+  const cityTrigger = '[role=combobox][aria-label="City"]';
+  await openMenu(cityTrigger);
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('[role=option]'), el => el.textContent).slice(0, 7)"),
+    ['All Cities', 'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata']);
+  await press('Escape');
+  await until("!document.querySelector('[role=listbox]')");
+  await openMenu(cityTrigger);
+  await chooseOption('Bengaluru');
+  await until("document.body.textContent.includes('No matching venues')");
+  await clickDirectoryButton('Reset filters');
+  await until("document.querySelectorAll('.discovery-card').length === 6");
+  await evaluate("document.querySelector('main input').focus()");
+  assert.equal(await evaluate("getComputedStyle(document.activeElement, '::placeholder').opacity"), '0');
+  await evaluate("document.activeElement.blur()");
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('main input'), '::placeholder').opacity"), '0');
+  await evaluate("document.querySelector('main input').focus()");
+  assert.ok(await evaluate("(() => { const field = getComputedStyle(document.activeElement); return field.outlineStyle === 'none' && field.boxShadow === 'none' && field.backgroundColor === 'rgba(0, 0, 0, 0)'; })()"));
+  await send('Input.insertText', { text: 'Late' });
+  await until("document.querySelector('.discovery-card h2')?.textContent === 'Late Bar'");
+  await evaluate("document.querySelector('[aria-label=\"Clear search\"]').click()");
+  await until("document.querySelectorAll('.discovery-card').length === 6");
+  assert.equal(await evaluate("document.querySelector('.discovery-card').getAttribute('href')"), '/venues/brownstone/brownstone-cafe');
+  assert.deepEqual(errors, []);
+  console.log('Venue discovery passed in both themes at 390, 768 and 1440 px, including filters, pagination and detail link.');
+  await send('Page.navigate', { url: 'http://127.0.0.1:5187/__venue-check?organizer' });
+  await until("document.body.textContent.includes('Register venue')");
+  const clickButton = name => evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent === ${JSON.stringify(name)}).click()`);
+  await clickButton('Register venue');
+  await until("document.querySelector('#organizer-venue-city')?.disabled === true");
+  await openMenu('#organizer-venue-state');
+  await chooseOption('Maharashtra');
+  await openMenu('#organizer-venue-city');
+  await chooseOption('Mumbai');
+  await openMenu('#organizer-venue-state');
+  await chooseOption('Delhi');
+  await until("document.querySelector('#organizer-venue-city').textContent.includes('Select city')");
+  await openMenu('#organizer-venue-city');
+  await chooseOption('New Delhi');
+  for (const [label, value] of [['Venue name', 'Location test venue'], ['Venue type', 'Cafe']]) {
+    await evaluate(`Array.from(document.querySelectorAll('label')).find(el => el.textContent.includes(${JSON.stringify(label)})).querySelector('input').focus()`);
+    await send('Input.insertText', { text: value });
+  }
+  await evaluate("document.querySelector('form').requestSubmit()");
+  await until("document.body.textContent.includes('Edit venue')");
+  assert.equal(savedDraft.state, 'Delhi');
+  assert.equal(savedDraft.city, 'New Delhi');
+  await clickButton('Back to venues');
+  await until("document.body.textContent.includes('Location test venue')");
+  await evaluate("Array.from(document.querySelectorAll('article')).find(el => el.textContent.includes('Location test venue')).querySelector('button').click()");
+  await until("document.querySelector('#organizer-venue-city')?.textContent.includes('New Delhi')");
+  await clickButton('Back to venues');
+  savedDraft.city = 'Legacy district';
+  await until("document.body.textContent.includes('Location test venue')");
+  await evaluate("Array.from(document.querySelectorAll('article')).find(el => el.textContent.includes('Location test venue')).querySelector('button').click()");
+  await until("document.querySelector('#organizer-venue-city')?.textContent.includes('Legacy district')");
+  await evaluate("document.querySelector('form textarea').focus()");
+  await send('Input.insertText', { text: 'Updated venue description' });
+  await evaluate("document.querySelector('form').requestSubmit()");
+  await until("document.querySelector('fieldset')?.disabled === false");
+  assert.equal(savedDraft.about, 'Updated venue description');
+  assert.equal(savedDraft.city, 'Legacy district');
+  console.log('Venue state/city selection, dependent clearing, draft save, reopen and legacy values passed.');
   await send("Page.navigate", { url: "http://127.0.0.1:5187/__venue-check" });
   await until(
     "document.querySelector('h1')?.textContent === 'Brownstone Cafe'",
@@ -326,7 +462,7 @@ try {
     code: "Escape",
   });
   await until("!document.querySelector('[role=dialog]')");
-  await evaluate("Array.from(document.querySelectorAll('#booking-widget-aside button')).find(b => b.textContent.includes('Select time')).click()");
+  await evaluate("Array.from(document.querySelectorAll('#booking-widget-aside label')).find(label => label.textContent.trim().startsWith('Time')).querySelector('button').click()");
   await until("Array.from(document.querySelectorAll('button')).some(b => b.textContent === '12:00 PM')");
   await evaluate("Array.from(document.querySelectorAll('button')).find(b => b.textContent === '12:00 PM').click()");
   await evaluate(

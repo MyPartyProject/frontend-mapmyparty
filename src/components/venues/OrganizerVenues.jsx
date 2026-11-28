@@ -1,4 +1,5 @@
 import VenueDatePicker from "./VenueDatePicker";
+import IndiaLocationFields from "@/components/IndiaLocationFields";
 import "@/styles/venue-management.css";
 import { useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -315,23 +316,17 @@ function VenueEditor({ initial, onClose }) {
               onChange={(v) => set("fullAddress", v)}
             />
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[
-                ["area", "Area"],
-                ["city", "City"],
-                ["state", "State"],
-                ["postalCode", "Postal code"],
-              ].map(([key, label]) => (
-                <Field
-                  key={key}
-                  label={label}
-                  value={venue[key]}
-                  maxLength={key === "postalCode" ? 6 : 200}
-                  inputMode={key === "postalCode" ? "numeric" : undefined}
-                  pattern={key === "postalCode" ? "[0-9]{6}" : undefined}
-                  title={key === "postalCode" ? "Enter a six-digit postal code" : undefined}
-                  onChange={(v) => set(key, key === "postalCode" ? v.replace(/\D/g, "").slice(0, 6) : v)}
-                />
-              ))}
+              <Field label="Area" value={venue.area} maxLength={200} onChange={(v) => set("area", v)} />
+              <IndiaLocationFields
+                idPrefix="organizer-venue"
+                state={venue.state || ""}
+                city={venue.city || ""}
+                disabled={busy}
+                onChange={(location) => setVenue(current => ({ ...current, ...location }))}
+              />
+              <Field label="Postal code" value={venue.postalCode} maxLength={6}
+                inputMode="numeric" pattern="[0-9]{6}" title="Enter a six-digit postal code"
+                onChange={(v) => set("postalCode", v.replace(/\D/g, "").slice(0, 6))} />
               <Field
                 label="Latitude (optional)"
                 type="number"

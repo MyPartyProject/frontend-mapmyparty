@@ -55,7 +55,7 @@
       --accent-foreground: 275 31% 6%;
       --border: 276 40% 26%;            /* #48285D - Lines, dividers, borders */
       --input: 276 40% 26%;             /* #48285D */
-      --ring: 25 44% 62%;               /* #C99774 - Antique Gold ring */
+      --ring: 0 0% 72%;
       --destructive: 0 100% 60%;        /* #FF3333 */
       --success: 155 100% 60%;          /* #33FFAA */
       --gradient-primary: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
