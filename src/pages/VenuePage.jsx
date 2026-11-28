@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import VenueBooking from "@/components/venues/VenueBooking";
+import VenueEvents from "@/components/venues/VenueEvents";
 import VenuePhotoViewer from "@/components/venues/VenuePhotoViewer";
 import logo from "@/assets/MMP logo.svg";
 import "@/styles/venue-page.css";
@@ -576,6 +577,7 @@ export function VenueSurface({ venue, preview = false }) {
               )}
             </section>
             <VenueReviews venueId={venue.id} preview={preview} />
+            {(!preview || venue.status === "PUBLISHED") && <VenueEvents key={venue.id} venue={venue} />}
           </div>
           <VenueBooking venue={venue} preview={preview} />
         </div>

@@ -52,8 +52,8 @@ const ClassicCardTemplate = ({ organizerSlug, eventSlug, title, date, location, 
             {price && (
               <span className="text-lg font-bold text-primary light:text-accent-foreground">{price}</span>
             )}
-            <Button variant="accent" size="sm" className="ml-auto">
-              View Details
+            <Button asChild variant="accent" size="sm" className="ml-auto">
+              <span>View Details</span>
             </Button>
           </div>
         </CardContent>

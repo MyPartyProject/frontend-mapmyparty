@@ -131,6 +131,13 @@ const server = await createServer({
             data = { enabled: true };
           else if (url.pathname.endsWith("/slots"))
             data = { times: ["12:00", "12:30", "18:00"] };
+          else if (url.pathname.endsWith("/fixture-venue/events")) {
+            const cards = group => Array.from({ length: 5 }, (_, index) => ({
+              id: group + index, slug: group + index, title: "An evening of independent music at Brownstone Cafe",
+              category: "Music", location: fixture.city, startDate: "2030-01-01T12:00:00Z",
+            }));
+            data = { atVenue: cards("here"), otherEvents: cards("other") };
+          }
           else if (url.pathname.endsWith("/reviews"))
             data = { items: [], total: 0, rating: null };
           else if (url.pathname === '/api/public/venues' && url.searchParams.has('includeFilters')) {
@@ -385,6 +392,10 @@ try {
     "document.querySelector('h1')?.textContent === 'Brownstone Cafe'",
   );
   const measurements = [];
+  await until("document.querySelectorAll('#venue-events a').length === 8");
+  assert.equal(await evaluate("document.querySelector('#venue-events a').getAttribute('href')"), "/events/brownstone/here0");
+  await evaluate("document.querySelector('#venue-events button').click()");
+  await until("document.querySelectorAll('#venue-events a').length === 9");
   for (const theme of ["dark", "light"])
     for (const width of [360, 390, 768, 1024, 1440]) {
       await send("Emulation.setDeviceMetricsOverride", {

@@ -231,3 +231,12 @@
 }
 
 .venue-gallery-lightbox > .modal-close-button { color: white; filter: none; }
+.venue-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+}
+#venue-events { container-type: inline-size; }
+@container (min-width: 36rem) {
+  .venue-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
