@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 
 export default function VenuePhotoViewer({ photos, venueName, startIndex, returnFocusRef, gallery = false, onClose }) {
+  const dialogRef = useRef(null);
   const [api, setApi] = useState(null);
   const [index, setIndex] = useState(startIndex);
   useEffect(() => {
@@ -14,7 +15,12 @@ export default function VenuePhotoViewer({ photos, venueName, startIndex, return
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
-        className={gallery ? "venue-page venue-photo-viewer venue-gallery-lightbox h-[100dvh] w-full max-w-none gap-0 overflow-hidden border-0 bg-transparent p-0 text-white shadow-none backdrop-blur-none motion-reduce:!animate-none" : "venue-page venue-photo-viewer w-full max-w-none sm:w-[calc(100%-3rem)] sm:max-w-5xl gap-0 p-0 overflow-hidden rounded-none sm:rounded-2xl border-0 sm:border bg-transparent sm:bg-card shadow-none sm:shadow-2xl backdrop-blur-none motion-reduce:!animate-none"}
+        className={gallery ? "venue-page venue-photo-viewer venue-gallery-lightbox h-[100dvh] w-full max-w-none gap-0 overflow-hidden border-0 bg-transparent p-0 text-white shadow-none backdrop-blur-none motion-reduce:!animate-none" : "venue-page venue-photo-viewer w-full max-w-none sm:w-[calc(100%-3rem)] sm:max-w-5xl gap-0 p-0 overflow-hidden rounded-none sm:rounded-2xl border-0 bg-transparent sm:bg-card shadow-none sm:shadow-2xl backdrop-blur-none motion-reduce:!animate-none"}
+        ref={dialogRef}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          dialogRef.current?.focus({ preventScroll: true });
+        }}
         onCloseAutoFocus={returnFocusRef ? (event) => {
           event.preventDefault();
           returnFocusRef.current?.focus({ preventScroll: true });

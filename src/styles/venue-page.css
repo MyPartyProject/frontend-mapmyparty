@@ -240,3 +240,18 @@
 @container (min-width: 36rem) {
   .venue-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.venue-photo-viewer:focus {
+  outline: none;
+}
+
+.venue-photo-viewer button,
+.venue-photo-mosaic button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.venue-photo-viewer button:focus:not(:focus-visible),
+.venue-photo-mosaic button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}

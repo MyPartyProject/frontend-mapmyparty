@@ -494,7 +494,7 @@ export function VenueSurface({ venue, preview = false }) {
                   <button
                     key={photo.id}
                     style={{ gridArea: photoLayouts[Math.min(photos.length, 7)][index] }}
-                    className="group relative min-w-0 min-h-0 overflow-hidden rounded-lg border border-white/[0.08] hover:border-white/30 transition-colors duration-500 bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="group relative min-w-0 min-h-0 overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     aria-label={`Open ${venue.name} photo ${firstPhoto + index + 1}`}
                     onClick={(event) => { galleryTriggerRef.current = event.currentTarget; setViewer({ kind: "photo", index: firstPhoto + index }); }}
                   >
