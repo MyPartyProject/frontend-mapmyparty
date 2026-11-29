@@ -35,7 +35,7 @@
   --glow: #241429;
   background: radial-gradient(ellipse 85% 48% at 50% -6%, rgb(36 20 41 / 95%), rgb(24 13 28 / 55%) 55%, var(--base)), var(--base);
 }
-.venue-discovery :is(h1, h2) { font-family: "Discovery Fraunces", Georgia, serif; }
+.venue-discovery h2 { font-family: "Discovery Fraunces", Georgia, serif; }
 .venue-discovery :is(input, select, button) { font-family: inherit; }
 .discovery-search {
   background: var(--surface);

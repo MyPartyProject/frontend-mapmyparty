@@ -70,8 +70,9 @@ export default function Venues() {
   };
   const results = isPlaceholderData ? undefined : data;
   return (
-    <div className="venue-page min-h-screen bg-background text-foreground">
+    <>
       <Header forceMainHeader />
+      <div className="venue-page min-h-screen bg-background text-foreground">
       <main className="venue-discovery">
         <div className="mx-auto max-w-[1280px] px-[20px] pb-[80px] pt-[32px] sm:px-[32px] sm:pt-[56px] lg:px-[40px]">
           <header className="mx-auto mb-[40px] max-w-[896px] text-center sm:mb-[48px]">
@@ -84,7 +85,7 @@ export default function Venues() {
                 <Search size={16} aria-hidden="true" />
                 <label className="min-w-0 flex-1">
                   <span className="discovery-label">Search venue or area</span>
-                  <input ref={searchInput} className="w-full truncate bg-transparent text-[14px]/[20px]" placeholder="Social, Hauz Khas..." autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} />
+                  <input ref={searchInput} className="w-full truncate bg-transparent text-[14px]/[20px]" placeholder="Delhi..." autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} />
                 </label>
                 {search && <button type="button" aria-label="Clear search" className="rounded-full p-[4px]" onClick={() => { setSearch(""); searchInput.current?.focus(); }}><X size={14} /></button>}
               </div>
@@ -133,6 +134,7 @@ export default function Venues() {
           </nav>}
         </div>
       </main>
-    </div>
+      </div>
+    </>
   );
 }

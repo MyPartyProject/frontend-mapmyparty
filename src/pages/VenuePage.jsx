@@ -274,8 +274,9 @@ export function VenueSurface({ venue, preview = false }) {
       ? `${venue.latitude},${venue.longitude}`
       : `${venue.name} ${venue.fullAddress}`;
   return (
-    <div className="venue-page min-h-screen relative bg-background text-foreground">
+    <>
       <Header forceMainHeader />
+      <div className="venue-page min-h-screen relative bg-background text-foreground">
       {preview && (
         <p className="text-center p-3 bg-secondary">
           Organizer preview · {venue.status}
@@ -618,7 +619,8 @@ export function VenueSurface({ venue, preview = false }) {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </>
   );
 }
 function Info({ title, children }) {
