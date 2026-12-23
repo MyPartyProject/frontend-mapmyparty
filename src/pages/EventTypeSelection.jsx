@@ -54,80 +54,80 @@ const EventTypeSelection = () => {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] light:bg-[var(--color-bg-primaryCTA)] light:text-[var(--color-text-accent-foreground)]">
-      <main className="py-12 px-4">
-        <div className="max-w-5xl mx-auto space-y-10">
+      <main className="px-[16px] py-[28px] min-[375px]:px-[20px] md:px-[32px] md:py-[44px]">
+        <div className="mx-auto max-w-[864px] space-y-[24px] md:space-y-[32px]">
           <div className="relative">
             <button
               onClick={() => navigate(-1)}
-              className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-2 px-3 py-2 rounded-xl bg-card/70 border border-border/60 text-sm text-foreground hover:bg-muted transition"
+              className="mb-[20px] md:mb-0 md:absolute md:left-0 md:top-0 flex h-[38px] items-center gap-[8px] px-[14px] rounded-lg bg-card/70 border border-border/60 text-[14px] text-foreground hover:bg-muted transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft size={16} />
               Back
             </button>
-            <div className="text-center space-y-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Organizer Portal</p>
-              <h1 className="text-4xl font-extrabold">Choose your event type</h1>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            <div className="text-center space-y-[10px] md:px-[100px]">
+              <p className="text-[12px] leading-[18px] uppercase tracking-[0.2em] text-muted-foreground">Organizer Portal</p>
+              <h1 className="text-[26px] md:text-[30px] leading-tight font-extrabold">Choose your event type</h1>
+              <p className="text-muted-foreground text-[15px] md:text-[16px] leading-[24px]">
                 Decide where you’ll promote, then pick the format that fits.
               </p>
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto">
+          <div className="grid gap-[20px] md:gap-[24px] md:grid-cols-2 max-w-[440px] md:max-w-none mx-auto">
             {eventTypes.map((type) => {
               const Icon = type.icon;
               return (
                 <Card
                   key={type.id}
-                  className="group relative rounded-2xl overflow-hidden backdrop-blur hover:-translate-y-1.5 hover:border-primary/60 hover:shadow-[var(--shadow-accent)] transition cursor-pointer"
+                  className="relative flex flex-col gap-[20px] p-[16px] min-[375px]:p-[20px] lg:p-[24px] rounded-2xl overflow-hidden backdrop-blur hover:-translate-y-1 hover:border-primary/60 hover:shadow-[var(--shadow-accent)] transition cursor-pointer"
                   onClick={() => handleSelectType(type.id)}
                 >
-                  <CardHeader className="space-y-4 pt-4">
-                    <div className="flex items-center justify-between px-4 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 bg-muted/60 border border-border/50 text-foreground/80">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <CardHeader className="p-0 space-y-[18px]">
+                    <div className="flex flex-wrap items-center justify-between gap-[8px] text-[12px] leading-[18px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-[10px] py-[5px] bg-muted/60 border border-border/50 text-foreground/80">
+                        <span className="size-[6px] rounded-full bg-emerald-400 animate-pulse" />
                         {type.id === "exclusive" ? "Platform-only" : "Multi-platform"}
                       </span>
-                      <span className="rounded-full px-3 py-1 bg-card/70 border border-border/40 text-muted-foreground">
+                      <span className="rounded-full px-[10px] py-[5px] bg-card/70 border border-border/40 text-muted-foreground">
                         {type.id === "exclusive" ? "Private focus" : "Public reach"}
                       </span>
                     </div>
-                    <div className="text-center space-y-3">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 via-secondary/25 to-accent/15 border border-border/50 flex items-center justify-center mx-auto shadow-inner shadow-black/20 light:shadow-black/5">
-                        <Icon className="w-8 h-8 text-foreground" />
+                    <div className="text-center space-y-[10px]">
+                      <div className="size-[56px] rounded-2xl bg-gradient-to-br from-primary/30 via-secondary/25 to-accent/15 border border-border/50 flex items-center justify-center mx-auto shadow-inner shadow-black/20 light:shadow-black/5">
+                        <Icon size={28} className="text-foreground" />
                       </div>
-                      <CardTitle className="text-xl font-semibold text-foreground">{type.title}</CardTitle>
-                      <CardDescription className="text-sm text-muted-foreground px-6 leading-relaxed">
+                      <CardTitle className="text-[20px] font-semibold text-foreground">{type.title}</CardTitle>
+                      <CardDescription className="mx-auto max-w-[320px] text-[14px] text-muted-foreground leading-[22px]">
                         {type.description}
                       </CardDescription>
                     </div>
                     {type.highlights && (
-                      <div className="grid gap-2 px-4">
+                      <div className="grid gap-[10px]">
                         {type.highlights.map((point) => (
                           <div
                             key={point}
-                            className="flex items-center gap-2 text-sm text-foreground/80 bg-muted/40 border border-border/40 rounded-lg px-3 py-2"
+                            className="flex items-center gap-[10px] text-[14px] leading-[20px] text-foreground/80 bg-muted/40 border border-border/40 rounded-lg px-[14px] py-[10px]"
                           >
-                            <span className="w-2 h-2 rounded-full bg-secondary/80" />
+                            <span className="size-[6px] shrink-0 rounded-full bg-secondary/80" />
                             <span>{point}</span>
                           </div>
                         ))}
                       </div>
                     )}
                   </CardHeader>
-                  <CardContent className="pb-4 px-4">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-secondary/80" />
+                  <CardContent className="mt-auto p-0 space-y-[16px]">
+                    <div className="flex flex-wrap items-center justify-between gap-[8px] text-[13px] leading-[18px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="size-[6px] rounded-full bg-secondary/80" />
                         Platform fee
                       </span>
-                      <span className="rounded-full px-3 py-1 bg-primary/20 border border-primary/40 text-foreground font-semibold">
+                      <span className="rounded-full px-[10px] py-[5px] bg-primary/20 border border-primary/40 text-foreground font-semibold">
                         {type.fee}
                       </span>
                     </div>
                     <Button
-                      className="w-full rounded-xl bg-primaryCTA text-primary-foreground font-semibold shadow-[0_12px_32px_-18px_rgba(124,58,237,0.75)] hover:bg-primaryCTA-hover active:bg-primaryCTA-active group-hover:scale-[1.01] transition"
-                      variant="ghost"
+                      variant="primaryCTA"
+                      className="w-full h-[44px] px-[16px] py-[10px] text-[15px] leading-[22px] rounded-xl font-semibold"
                     >
                       {type.cta || "Select"}
                     </Button>
