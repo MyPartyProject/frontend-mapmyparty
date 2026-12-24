@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 import { useState, useEffect, useMemo, useRef } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
+import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard } from "../theme/ChristmasDecorations";
 import DefaultEventTerms from "@/components/event-detail/DefaultEventTerms";
 import EventVenueLink from '@/components/venues/EventVenueLink';
 import MobileGalleryViewer from '@/components/event-detail/MobileGalleryViewer';
@@ -1123,6 +1124,7 @@ const EventDetailNew = () => {
   }
 
   return (
+    <ChristmasDecorations>
     <div className="event-detail-theme min-h-screen text-white bg-gray-950 light:text-foreground light:bg-surface">
       {!isPreviewMode && <SeasonalEffect placement="event-detail" />}
       <style>{pageCss}</style>
@@ -1207,7 +1209,9 @@ const EventDetailNew = () => {
               <div className="relative z-10 flex flex-1 flex-col gap-4">
                 {/* Event Title and Category */}
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-semibold leading-[1.12] text-white light:text-foreground sm:text-3xl lg:text-[2rem]">{event.title}</h2>
+                  <SantaHatWrapper>
+                    <h2 className="text-2xl font-semibold leading-[1.12] text-white light:text-foreground sm:text-3xl lg:text-[2rem]">{event.title}</h2>
+                  </SantaHatWrapper>
                   <div className="event-type-label flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white [overflow-wrap:anywhere]">
                     {event.category && <span>{event.category}</span>}
                     {event.category && event.subCategory && <span>•</span>}
@@ -1217,6 +1221,7 @@ const EventDetailNew = () => {
 
                 <div className="space-y-3">
                   {/* Date & Time */}
+                  <SnowCapCard>
                   <div className="event-info-block flex items-start gap-3 rounded-lg p-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border/30 bg-primaryCTA/15 text-accent shadow-inner light:text-accent-foreground">
                       <Calendar className="h-4 w-4" />
@@ -1234,6 +1239,7 @@ const EventDetailNew = () => {
                     </div>
                   </div>
 
+                  </SnowCapCard>
                   {/* Location */}
                   <div className="event-info-block flex items-start gap-3 rounded-lg p-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border/30 bg-primaryCTA/15 text-accent shadow-inner light:text-accent-foreground">
@@ -1248,6 +1254,7 @@ const EventDetailNew = () => {
                 </div>
 
                 {/* Book Now Button */}
+                <GiftBoxButton>
                 <Button
                   onClick={scrollToTicketSection}
                   disabled={isBookingUnavailable}
@@ -1256,6 +1263,7 @@ const EventDetailNew = () => {
                 >
                   {bookingDisabledReason || 'Book Now'}
                 </Button>
+                </GiftBoxButton>
               </div>
             </aside>
           </div>
@@ -1268,9 +1276,11 @@ const EventDetailNew = () => {
           <div className="relative z-10 flex flex-col">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1 space-y-1.5">
-                <h1 className="text-2xl font-semibold leading-tight text-white light:text-foreground max-md:[overflow-wrap:anywhere] md:text-xl">
-                  {event.title}
-                </h1>
+                <SantaHatWrapper>
+                  <h1 className="text-2xl font-semibold leading-tight text-white light:text-foreground max-md:[overflow-wrap:anywhere] md:text-xl">
+                    {event.title}
+                  </h1>
+                </SantaHatWrapper>
                 <div className="event-type-label flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-white [overflow-wrap:anywhere]">
                   {event.category && <span>{event.category}</span>}
                   {event.category && event.subCategory && <span>&middot;</span>}
@@ -1288,6 +1298,7 @@ const EventDetailNew = () => {
             </div>
 
             <div className="mt-4 space-y-2.5">
+              <SnowCapCard>
               <div className="event-info-block flex items-start gap-2.5 rounded-lg p-3">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/30 bg-primaryCTA/15 text-accent shadow-inner light:text-accent-foreground">
                   <Calendar className="h-3.5 w-3.5" />
@@ -1315,6 +1326,7 @@ const EventDetailNew = () => {
                 </div>
               </div>
 
+              </SnowCapCard>
               <div className="event-info-block flex items-start gap-2.5 rounded-lg p-3">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/30 bg-primaryCTA/15 text-accent shadow-inner light:text-accent-foreground">
                   <MapPin className="h-3.5 w-3.5" />
@@ -1334,6 +1346,7 @@ const EventDetailNew = () => {
               </div>
             </div>
 
+            <GiftBoxButton>
             <Button
               onClick={scrollToTicketSection}
               disabled={isBookingUnavailable}
@@ -1342,6 +1355,7 @@ const EventDetailNew = () => {
             >
               {bookingDisabledReason || "Book Now"}
             </Button>
+            </GiftBoxButton>
           </div>
         </aside>
       </section>
@@ -2771,6 +2785,7 @@ const EventDetailNew = () => {
         user={sessionUser}
       />
     </div>
+    </ChristmasDecorations>
   );
 };
 

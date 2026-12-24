@@ -1,10 +1,10 @@
-import ChristmasSnowfall from "./ChristmasSnowfall";
+import { ChristmasEffect } from "./ChristmasDecorations";
 
 // Set to null to disable the seasonal effect.
 // effect is a React component. Use ISO timestamps with explicit UTC offsets.
 export const seasonalConfig = {
   enabled: true,
-  effect: ChristmasSnowfall,
+  effect: ChristmasEffect,
   placements: ["event-detail", "venue-detail"],
   startsAt: "2026-12-24T00:00:00+05:30",
   endsAt: "2026-12-27T00:00:00+05:30",

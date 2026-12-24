@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
+import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard } from "../theme/ChristmasDecorations";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -275,7 +276,7 @@ export function VenueSurface({ venue, preview = false }) {
       ? `${venue.latitude},${venue.longitude}`
       : `${venue.name} ${venue.fullAddress}`;
   return (
-    <>
+    <ChristmasDecorations venue>
       <Header forceMainHeader />
       <div className="venue-page min-h-screen relative bg-background text-foreground">
         {!preview && <SeasonalEffect placement="venue-detail" />}
@@ -323,14 +324,17 @@ export function VenueSurface({ venue, preview = false }) {
                     ₹0 booking fee
                   </span>
                 </div>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground sm:text-[#F2EEF5] leading-[1.05] break-words">
-                  {venue.name}
-                </h1>
+                <SantaHatWrapper>
+                  <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground sm:text-[#F2EEF5] leading-[1.05] break-words">
+                    {venue.name}
+                  </h1>
+                </SantaHatWrapper>
                 <p className="flex items-center gap-2 text-sm sm:text-base text-muted-foreground sm:text-[#B9AEC4]">
                   <MapPin size={16} className="text-[#C99774] shrink-0" />
                   {[venue.area, venue.city].filter(Boolean).join(", ")}
                 </p>
               </div>
+              <GiftBoxButton>
               <button
                 type="button"
                 onClick={focusBooking}
@@ -341,8 +345,10 @@ export function VenueSurface({ venue, preview = false }) {
                   Free
                 </span>
               </button>
+              </GiftBoxButton>
             </div>
         </section>
+        <SnowCapCard>
         <section
           aria-label="Venue Key Information"
           className="mt-4 sm:mt-5 theme-card rounded-2xl overflow-hidden"
@@ -444,6 +450,7 @@ export function VenueSurface({ venue, preview = false }) {
             </Info>
           </div>
         </section>
+        </SnowCapCard>
         <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-8 space-y-10 sm:space-y-12 min-w-0">
             <section
@@ -622,7 +629,7 @@ export function VenueSurface({ venue, preview = false }) {
         </DialogContent>
       </Dialog>
       </div>
-    </>
+    </ChristmasDecorations>
   );
 }
 function Info({ title, children }) {
