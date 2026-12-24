@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import SeasonalEffect from "../theme/SeasonalEffect";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -277,6 +278,7 @@ export function VenueSurface({ venue, preview = false }) {
     <>
       <Header forceMainHeader />
       <div className="venue-page min-h-screen relative bg-background text-foreground">
+        {!preview && <SeasonalEffect placement="venue-detail" />}
       {preview && (
         <p className="text-center p-3 bg-secondary">
           Organizer preview · {venue.status}

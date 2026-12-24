@@ -1,0 +1,4 @@
+/* The seasonal wrapper sits above the venue's z-1 content and below overlays. */
+:has(> .canvas) {
+  z-index: 2;
+}

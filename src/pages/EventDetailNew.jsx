@@ -5,6 +5,7 @@ import {
   Link,
 } from "react-router-dom";
 import { useState, useEffect, useMemo, useRef } from "react";
+import SeasonalEffect from "../theme/SeasonalEffect";
 import DefaultEventTerms from "@/components/event-detail/DefaultEventTerms";
 import EventVenueLink from '@/components/venues/EventVenueLink';
 import MobileGalleryViewer from '@/components/event-detail/MobileGalleryViewer';
@@ -1123,6 +1124,7 @@ const EventDetailNew = () => {
 
   return (
     <div className="event-detail-theme min-h-screen text-white bg-gray-950 light:text-foreground light:bg-surface">
+      {!isPreviewMode && <SeasonalEffect placement="event-detail" />}
       <style>{pageCss}</style>
 
       <header className="sticky top-0 z-40 bg-black/35 backdrop-blur-xl light:bg-background">
