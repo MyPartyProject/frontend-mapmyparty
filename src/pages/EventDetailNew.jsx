@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { useState, useEffect, useMemo, useRef } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
-import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard } from "../theme/ChristmasDecorations";
+import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard, SnowCapEdge } from "../theme/ChristmasDecorations";
 import DefaultEventTerms from "@/components/event-detail/DefaultEventTerms";
 import EventVenueLink from '@/components/venues/EventVenueLink';
 import MobileGalleryViewer from '@/components/event-detail/MobileGalleryViewer';
@@ -2347,6 +2347,7 @@ const EventDetailNew = () => {
           {/* Right Column - Booking Section */}
           <div className="order-1 lg:order-none lg:col-span-1" id="ticket-section">
             <div className="space-y-3">
+              <SnowCapCard payment>
               <div className="rounded-xl border border-gray-700/50 p-3 space-y-3 bg-transparent lg:p-4 light:border-border">
                 <h1 className="text-xl font-bold text-white mb-3 flex items-center gap-2 lg:text-2xl light:text-foreground">
                   <Ticket className="h-5 w-5 text-red-600" />
@@ -2489,6 +2490,7 @@ const EventDetailNew = () => {
                     : "Secure payment • Instant confirmation"}
                 </p>
               </div>
+              </SnowCapCard>
 
               {/* Event Stats */}
               {/* <Card className="border-2 border-[rgba(100,200,255,0.2)] bg-gradient-to-br from-[rgba(255,255,255,0.08)] to-[rgba(59,130,246,0.05)] rounded-xl mt-4">

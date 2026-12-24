@@ -57,8 +57,13 @@ export function SantaHatWrapper({ children }) {
   return <span className={styles.hatAnchor}>{children}{hat}</span>;
 }
 
-export function SnowCapCard({ children }) {
+export function SnowCapCard({ children, bookingGrid = false, payment = false }) {
   if (!useContext(ActiveContext)) return children;
+
+  if (bookingGrid || payment) {
+    const placement = bookingGrid ? styles.bookingGrid : styles.payment;
+    return cloneElement(children, { className: `${children.props.className} ${placement}` });
+  }
 
   return decorate(children, null, (
     <svg data-christmas="cap" className={styles.snowCap} aria-hidden="true" focusable="false" viewBox="0 0 320 12" preserveAspectRatio="none">
@@ -66,6 +71,11 @@ export function SnowCapCard({ children }) {
       <path fill="#fff" d="M0 3Q8 0 18 1l40 1 31-1 26 2 19-1 28 1 28-2 23 1 30-1 25 2 27-2q16 0 25 4l-29-1-18 3-26-2-18 1-26-2-33 3-17-3-28 1-20-2-20 3-22-2-29 1-17-2L9 6Z" />
     </svg>
   ));
+}
+
+export function SnowCapEdge() {
+  if (!useContext(ActiveContext)) return null;
+  return <span aria-hidden="true" className={styles.edge} />;
 }
 
 export function GiftBoxButton({ children }) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
-import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard } from "../theme/ChristmasDecorations";
+import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard, SnowCapEdge } from "../theme/ChristmasDecorations";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -312,6 +312,7 @@ export function VenueSurface({ venue, preview = false }) {
               </button>
             )}
             <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#0F0A13] via-[#0F0A13]/35 to-transparent" />
+            {mobileCover && <SnowCapEdge />}
           </div>
             <div className="bg-card sm:bg-transparent sm:absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div className="space-y-3 min-w-0">
@@ -451,6 +452,7 @@ export function VenueSurface({ venue, preview = false }) {
           </div>
         </section>
         </SnowCapCard>
+        <SnowCapCard bookingGrid>
         <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-8 space-y-10 sm:space-y-12 min-w-0">
             <section
@@ -568,6 +570,7 @@ export function VenueSurface({ venue, preview = false }) {
           </div>
           <VenueBooking venue={venue} preview={preview} />
         </div>
+        </SnowCapCard>
       </main>
       <footer className="border-t border-border/50 py-6 px-4 text-center text-xs text-muted-foreground">
         © MapMyParty ·{" "}

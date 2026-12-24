@@ -33,6 +33,26 @@
   border-radius: inherit;
 }
 
+.payment {
+  position: relative;
+}
+
+.payment::after {
+  border-radius: inherit;
+}
+
+.edge,
+.payment::after,
+.bookingGrid > :global(#booking-widget-aside) > div:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(10px, 1.1vw, 15px);
+  background: url("./snow-edge.svg") top center / 460px 100% repeat-x;
+  pointer-events: none;
+  user-select: none;
+}
+
 .ribbon {
   position: absolute;
   top: 50%;
