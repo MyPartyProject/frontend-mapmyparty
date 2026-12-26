@@ -90,7 +90,7 @@ function VenueReviews({ venueId, preview }) {
           variant="outline"
           className="rounded-full"
           disabled={preview}
-          onClick={() => (user ? setOpen(true) : navigate("/auth"))}
+          onClick={() => (user ? setOpen(true) : navigate("/auth?type=user&redirect=" + encodeURIComponent(window.location.pathname + "#reviews-section")))}
         >
           Write a review
         </Button>
@@ -108,7 +108,7 @@ function VenueReviews({ venueId, preview }) {
           className="theme-card rounded-2xl p-5 space-y-2"
         >
           <div className="flex justify-between gap-3">
-            <strong>{review.user.name}</strong>
+            <strong>{review.user?.name || "Attendee"}</strong>
             <span
               className="text-gold"
               aria-label={`${review.rating} out of 5 stars`}

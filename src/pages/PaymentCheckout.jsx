@@ -1,3 +1,4 @@
+import { useAuth } from "@/contexts/AuthContext";
 import { CheckoutSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -30,6 +31,7 @@ const paymentSteps = [
 ];
 
 const PaymentCheckout = () => {
+  const { user, loading: authLoading } = useAuth();
   const { organizerSlug, eventSlug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -50,6 +52,9 @@ const PaymentCheckout = () => {
   const paymentAttemptStorageKey = (bookingId) => `pendingPaymentAttempt:${bookingId}`;
 
   useEffect(() => {
+    if (authLoading) return;
+    setStoredCheckout(null);
+    setPendingCheckoutAttempt(null);
     if (resumeBookingId) {
       const controller = new AbortController();
       setCheckoutReady(false);
@@ -72,7 +77,7 @@ const PaymentCheckout = () => {
       return () => controller.abort();
     }
     const routeState = location.state;
-    if (routeState?.eventSummary && routeState?.tickets?.length && routeState?.bookingData) {
+    if (user?.id && routeState?.accountId === user.id && routeState?.eventSummary && routeState?.tickets?.length && routeState?.bookingData) {
       setStoredCheckout(routeState);
       sessionStorage.setItem("pendingCheckout", JSON.stringify(routeState));
       setCheckoutReady(true);
@@ -87,7 +92,7 @@ const PaymentCheckout = () => {
 
     try {
       const pendingCheckout = JSON.parse(pendingCheckoutRaw);
-      if (pendingCheckout?.eventSummary && pendingCheckout?.tickets?.length && pendingCheckout?.bookingData) {
+      if (user?.id && pendingCheckout?.accountId === user.id && pendingCheckout?.eventSummary && pendingCheckout?.tickets?.length && pendingCheckout?.bookingData) {
         setStoredCheckout(pendingCheckout);
       }
     } catch (error) {
@@ -95,7 +100,7 @@ const PaymentCheckout = () => {
     } finally {
       setCheckoutReady(true);
     }
-  }, [location.state, resumeBookingId, navigate]);
+  }, [location.state, resumeBookingId, navigate, user?.id, authLoading]);
 
   useEffect(() => {
     // Resume checks persisted provider state on Pay; stale browser attempts must not block it.

@@ -1,3 +1,4 @@
+import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "next-themes";
 ﻿import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
@@ -10,6 +11,8 @@ import { resolveEventBannerImage } from "@/utils/eventBannerImage";
 import { formatEventPriceLabel } from "@/utils/priceFormatter";
 
 const Dashboard = () => {
+  const { user } = useAuth();
+  const [dismissed, setDismissed] = useState(false);
   const { theme } = useTheme();
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [loadingUpcoming, setLoadingUpcoming] = useState(true);
@@ -195,6 +198,11 @@ const Dashboard = () => {
       </div>
 
       {/* â”€â”€ Next Event Highlight â”€â”€ */}
+      {user?.sessionScope === "ATTENDEE" && user.profileCompletion?.missingFields.length > 0 && !dismissed &&
+        <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4 text-sm">
+          <Link to="/dashboard/profile" className="underline">Complete your profile for faster checkout next time.</Link>
+          <Button variant="ghost" onClick={() => setDismissed(true)}>Dismiss</Button>
+        </aside>}
       {!loadingUpcoming && nextEvent && nextEvent.organizer?.slug && nextEvent.slug && (
         <section className="rounded-xl border border-white/[0.06] bg-white/[0.03] overflow-hidden light:border-border light:bg-muted">
           <div className="flex flex-col md:flex-row">

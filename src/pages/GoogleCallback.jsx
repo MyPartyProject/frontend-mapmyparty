@@ -1,5 +1,6 @@
+import { pendingBookingUrl, safeReturn } from "@/utils/attendeeAuth";
 import { MMPLogoLoader } from "@/components/loading/LoadingStates";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { fetchSession, resetSessionCache } from "@/utils/auth";
@@ -8,10 +9,13 @@ import { getDashboardPathForRole } from "@/utils/roleRedirect";
 
 const GoogleCallback = () => {
   const [searchParams] = useSearchParams();
+  const started = useRef(false);
   const navigate = useNavigate();
   const { login: contextLogin } = useAuth();
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const handleCallback = async () => {
       try {
         const error = searchParams.get("error");
@@ -39,21 +43,7 @@ const GoogleCallback = () => {
         contextLogin(session);
 
         // Check for pending booking from event page
-        const pendingRaw = sessionStorage.getItem('pendingBooking');
-        if (pendingRaw) {
-          try {
-            const pending = JSON.parse(pendingRaw);
-            const isRecent = Date.now() - pending.timestamp < 30 * 60 * 1000;
-            if (isRecent && pending.returnUrl) {
-              toast.success("Google authentication successful!");
-              window.location.href = `${pending.returnUrl}?resumeBooking=true`;
-              return;
-            }
-          } catch { /* ignore parse errors, fall through to default redirect */ }
-          sessionStorage.removeItem('pendingBooking');
-        }
-
-        const postAuthRedirect = sessionStorage.getItem("postAuthRedirect");
+        const postAuthRedirect = pendingBookingUrl() || safeReturn(sessionStorage.getItem("postAuthRedirect"));
         if (postAuthRedirect) {
           sessionStorage.removeItem("postAuthRedirect");
           toast.success("Google authentication successful!");

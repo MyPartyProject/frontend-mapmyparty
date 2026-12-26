@@ -19,6 +19,8 @@ function clearSessionStorageHints() {
   sessionStorage.removeItem("userType");
   sessionStorage.removeItem("userProfile");
   sessionStorage.removeItem("userName");
+  sessionStorage.removeItem("userAvatar");
+  sessionStorage.removeItem("pendingCheckout");
   sessionStorage.removeItem("userEmail");
   sessionStorage.removeItem("userPhone");
   sessionStorage.removeItem("authProvider");
@@ -94,6 +96,9 @@ function syncSessionStorage(session) {
       if (session.user?.hasPassword !== undefined) {
         sessionStorage.setItem("hasPassword", session.user.hasPassword ? "true" : "false");
       }
+      if (!session.user?.avatar) sessionStorage.removeItem("userAvatar");
+      if (!session.user?.name) sessionStorage.removeItem("userName");
+      if (!session.user?.phone) sessionStorage.removeItem("userPhone");
       if (session.user?.name) {
         sessionStorage.setItem("userName", session.user.name);
       }
@@ -194,6 +199,11 @@ export function getCachedSession() {
 
 export function clearSessionData() {
   clearSessionStorageHints();
+  for (const key of Object.keys(sessionStorage)) {
+    if (key.startsWith("attendeeOtp:") || key.startsWith("pendingPaymentAttempt")) sessionStorage.removeItem(key);
+  }
+  sessionStorage.removeItem("pendingBooking");
+  sessionStorage.removeItem("postAuthRedirect");
   localStorage.removeItem("userProfile");
   resetSessionCache();
 }

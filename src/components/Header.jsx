@@ -869,7 +869,7 @@ const Header = ({
               onClick={handleAuthClick}
               className="h-9 rounded-full px-4 text-[13px] shadow-[var(--shadow-card)]"
             >
-              Login / Sign Up
+              Sign in
             </Button>
           )}
           {isLandingPage && (
@@ -1118,7 +1118,7 @@ const Header = ({
                       }}
                       className="h-11 w-full rounded-xl px-3 text-sm font-medium"
                     >
-                      Login / Sign Up
+                      Sign in
                     </Button>
                   </div>
                 )}

@@ -21,7 +21,7 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
   useEffect(() => {
     const shouldCheckOnboarding =
       isAuthenticated &&
-      normalizedRequiredRole === "ORGANIZER" &&
+      normalizedRequiredRole === "ORGANIZER" && user?.sessionScope !== "ATTENDEE" &&
       !skipOrganizerOnboarding &&
       !location.pathname.startsWith("/organizer/onboarding");
 
@@ -60,7 +60,7 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
     return () => {
       isMounted = false;
     };
-  }, [isAuthenticated, location.pathname, normalizedRequiredRole, skipOrganizerOnboarding, user?.id]);
+  }, [isAuthenticated, location.pathname, normalizedRequiredRole, skipOrganizerOnboarding, user?.id, user?.sessionScope]);
 
   if (loading) {
     return <MMPLogoLoader />;
@@ -79,7 +79,7 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
 
     return (
       <Navigate
-        to={`/auth?redirect=${encodeURIComponent(redirectTarget)}`}
+        to={`/auth?type=${normalizedRequiredRole === "ORGANIZER" ? "organizer" : "user"}&redirect=${encodeURIComponent(redirectTarget)}`}
         replace
       />
     );
@@ -99,6 +99,9 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
 
     const assignedRoles = user?.roles || [userRole];
     const matches = assignedRoles.some(role => acceptedRoles.includes(role));
+    if (!matches && user?.sessionScope === "ATTENDEE" && normalizedRequiredRole === "ORGANIZER") {
+      return <Navigate to={`/auth?type=organizer&redirect=${encodeURIComponent(redirectTarget)}`} replace />;
+    }
     if (!matches) {
       console.warn(
         `Role mismatch: required one of [${acceptedRoles.join(", ")}], got "${userRole}"`

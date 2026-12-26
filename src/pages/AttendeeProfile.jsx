@@ -1,3 +1,7 @@
+import { useAuth } from "@/contexts/AuthContext";
+import { fetchSession, resetSessionCache } from "@/utils/auth";
+import { avatarOptions } from "@/utils/avatarOptions";
+import { Input } from "@/components/ui/input";
 import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -25,10 +29,35 @@ const roleLabel = (roles = []) => {
 };
 
 export default function AttendeeProfile() {
+  const { login, user } = useAuth();
+  const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [savingWhatsApp, setSavingWhatsApp] = useState(false);
+
+  async function saveDetails(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const changes = {};
+    for (const [key, raw] of fields) {
+      const value = raw.trim();
+      if (value !== (profile[key] || "") && (value || !["name", "phone"].includes(key))) changes[key] = value;
+    }
+    if (!Object.keys(changes).length) return;
+    setSaving(true);
+    try {
+      const { data } = await apiFetch("user/profile", { method: "PUT", body: JSON.stringify(changes) });
+      setProfile(data);
+      resetSessionCache();
+      await login(await fetchSession(true));
+      toast.success("Profile saved");
+    } catch (err) {
+      toast.error(err.data?.errorMessage || err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const saveWhatsAppPreference = async (enabled) => {
     setSavingWhatsApp(true);
@@ -66,7 +95,7 @@ export default function AttendeeProfile() {
 
   useEffect(() => {
     fetchProfile();
-  }, [fetchProfile]);
+  }, [fetchProfile, user?.id]);
 
   const organizers = useMemo(() => {
     const owned = Array.isArray(profile?.ownedOrganizers) ? profile.ownedOrganizers : [];
@@ -100,7 +129,7 @@ export default function AttendeeProfile() {
     );
   }
 
-  const fullName = profile.name || "Unnamed User";
+  const fullName = profile.name || "Attendee";
   const email = profile.email || "N/A";
   const phone = profile.phone || "N/A";
   const isVerified = Boolean(profile.isVerified);
@@ -174,7 +203,28 @@ export default function AttendeeProfile() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6 light:border-border light:bg-muted">
+      <form key={profile.updatedAt} onSubmit={saveDetails} className="space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground">
+        <h2 className="text-lg font-semibold">Contact and billing details</h2>
+        <p className="text-sm text-muted-foreground">Save details for faster checkout. Your sign-in email stays the same.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {Object.entries({ name: "Full name", phone: "Phone", addressLine1: "Address", addressLine2: "Address line 2", city: "City", state: "State", pincode: "Pincode" }).map(([key, label]) =>
+            <label className="text-sm" key={key}>{label}
+              <Input name={key} className="mt-1" defaultValue={profile[key] || ""}
+                minLength={key === "name" ? 2 : undefined}
+                inputMode={["phone","pincode"].includes(key) ? "numeric" : "text"}
+                pattern={key === "phone" ? "[0-9]{10}" : key === "pincode" ? "[1-9][0-9]{5}" : undefined} />
+            </label>)}
+        </div>
+        <fieldset className="flex flex-wrap gap-3">
+          <legend className="mb-2 text-sm">Avatar</legend>
+          {avatarOptions.map(option => <label key={option.id} className="cursor-pointer">
+            <input type="radio" className="peer sr-only" name="avatar" value={option.url} defaultChecked={option.url === profile.avatar}/>
+            <img src={option.url} alt={option.label} className="h-12 w-12 rounded-full peer-checked:ring-2 peer-checked:ring-primary peer-focus-visible:outline"/>
+          </label>)}
+        </fieldset>
+        <Button disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
+      </form>
+      {organizers.length > 0 && <section className="rounded-2xl border border-border p-5">
         <div className="flex items-center gap-2 mb-4">
           <Building2 className="h-4 w-4 text-white/60 light:text-muted-foreground" />
           <h3 className="text-base font-semibold">Organizer Associations</h3>
@@ -204,7 +254,7 @@ export default function AttendeeProfile() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

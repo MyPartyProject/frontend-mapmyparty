@@ -1,3 +1,5 @@
+import AttendeeAuth from "@/components/AttendeeAuth";
+import { passwordless, pendingBookingUrl, safeReturn } from "@/utils/attendeeAuth";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -50,6 +52,7 @@ const EMPTY_SIGNUP_FORM = {
 };
 
 const AUTH_ERROR_MESSAGES = {
+  work_login_required: "Use your organizer or staff login for this account.",
   google_auth_failed: "Google authentication failed. Please try again.",
   rate_limit: "Too many authentication attempts. Please wait a few minutes.",
   security_error: "Security verification failed. Please try again.",
@@ -67,7 +70,7 @@ const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login: contextLogin } = useAuth();
-  const redirectTarget = searchParams.get("redirect") || "";
+  const redirectTarget = safeReturn(searchParams.get("redirect"));
 
   const [userType, setUserType] = useState(() =>
     normalizeUserType(searchParams.get("type")),
@@ -105,7 +108,7 @@ const Auth = () => {
       return;
     }
 
-    toast.success("Password updated. Sign in with your new password.");
+    toast.success(passwordless && searchParams.get("type") !== "organizer" ? "Password updated. Continue with Google or email." : "Password updated. Sign in with your new password.");
     const selectedType = normalizeUserType(searchParams.get("type"));
     navigate(
       selectedType
@@ -316,6 +319,30 @@ const Auth = () => {
       ? "Send a secure reset link to the organizer account linked to this email."
       : "Send a secure reset link to the attendee account linked to this email.";
 
+  if ((passwordless || (import.meta.env.VITE_ATTENDEE_PASSWORDLESS_RECOVERY === "true" && searchParams.get("passwordless") === "1")) && userType !== "organizer") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted px-4 py-12">
+        <section className="w-full max-w-md rounded-3xl border bg-card p-6 text-card-foreground shadow-lg sm:p-9">
+          <a href="/" className="mb-7 flex items-center justify-center gap-2 font-bold text-lg">
+            <img src={Logo} alt="" className="h-9 w-9 rounded-lg" />MapMyParty
+          </a>
+          <AttendeeAuth initialEmail={initialEmail} onGoogle={() => {
+            sessionStorage.setItem("postAuthRedirect", redirectTarget);
+            window.location.assign(buildUrl("/api/auth/google?intent=attendee"));
+          }} onSuccess={() => {
+            const destination = pendingBookingUrl() || redirectTarget ||
+              safeReturn(sessionStorage.getItem("postAuthRedirect")) || "/dashboard";
+            sessionStorage.removeItem("postAuthRedirect");
+            navigate(destination, { replace: true });
+          }} />
+          <div className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
+            Organizing events? <a className="font-semibold text-primary" href="/auth?type=organizer">Organizer login</a>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   if (!userType) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-background via-background to-card text-foreground flex items-center justify-center p-3 sm:p-4">
@@ -329,6 +356,7 @@ const Auth = () => {
         </Button>
 
         <div className="w-full max-w-2xl">
+          {import.meta.env.VITE_ATTENDEE_PASSWORDLESS_RECOVERY === "true" && <a href="/auth?passwordless=1">Continue with an email code</a>}
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-3 mb-5">
               <div className="w-14 h-14 rounded-xl border border-border/60 bg-card/80 flex items-center justify-center shadow-[var(--shadow-card)]">
@@ -400,7 +428,7 @@ const Auth = () => {
       <Button
         variant="ghost"
         className="absolute top-4 left-4 h-9 rounded-xl border border-border/60 bg-card/70 px-3 text-sm text-muted-foreground hover:bg-card hover:text-foreground"
-        onClick={() => setUserType(null)}
+        onClick={() => passwordless ? window.location.assign("/auth") : setUserType(null)}
       >
         <ArrowLeft className="w-4 h-4 mr-2" />
         Back

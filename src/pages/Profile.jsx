@@ -19,28 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-const avatarOptions = [
-  {
-    id: "avatar-1",
-    label: "Acoustic Dreamer",
-    url: "https://api.dicebear.com/7.x/adventurer/png?seed=FestivalDreamer&backgroundColor=ffdfbf",
-  },
-  {
-    id: "avatar-2",
-    label: "Festival Vibes",
-    url: "https://api.dicebear.com/7.x/bottts/png?seed=PartyLover&backgroundColor=f0f4ff",
-  },
-  {
-    id: "avatar-3",
-    label: "City Explorer",
-    url: "https://api.dicebear.com/7.x/croodles/png?seed=CityExplorer&backgroundColor=d1f7ff",
-  },
-  {
-    id: "avatar-4",
-    label: "Night Groove",
-    url: "https://api.dicebear.com/7.x/micah/png?seed=NightGroove&backgroundColor=ffe0f0",
-  },
-];
+import { avatarOptions } from "@/utils/avatarOptions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,14 +45,14 @@ const roleLabelMap = {
 };
 
 const sampleProfile = {
-  name: "Rachel Derek",
+  name: "Attendee",
   role: "user",
-  location: "Sylhet, Bangladesh",
-  email: "rachel@calme.io",
-  phone: "+1 (231) 342-3245",
+  location: "",
+  email: "",
+  phone: "",
   passwordMasked: "********",
   hasPassword: true,
-  memberSince: "2023-06-12T00:00:00Z",
+  memberSince: null,
   avatarUrl: "https://api.dicebear.com/7.x/adventurer-neutral/png?seed=MapMyParty&backgroundColor=fff1d6",
   coverImage:
     "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80",

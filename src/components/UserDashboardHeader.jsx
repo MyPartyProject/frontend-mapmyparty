@@ -24,7 +24,7 @@ const UserDashboardHeader = () => {
   // Get user info from sessionStorage
   const userInfo = useMemo(() => {
     const name = sessionStorage.getItem("userName") || "User";
-    const email = sessionStorage.getItem("userEmail") || "user@example.com";
+    const email = sessionStorage.getItem("userEmail") || "";
     return { name, email };
   }, []);
 
@@ -73,7 +73,7 @@ const UserDashboardHeader = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-2 px-3 h-10 rounded-full border border-[rgba(255,255,255,0.18)] bg-[rgba(255,255,255,0.08)] hover:bg-[rgba(255,255,255,0.12)] text-white light:text-foreground">
                   <Avatar className="h-8 w-8 bg-[#000000] ring-1 ring-[rgba(255,255,255,0.18)] light:bg-background">
-                    <AvatarImage src="https://github.com/shadcn.png" alt="User" />
+                    <AvatarImage src={undefined} alt="User" />
                     <AvatarFallback className="profile-initials">{getInitials(userInfo.name, userInfo.email)}</AvatarFallback>
                   </Avatar>
                   <span className="hidden md:inline-flex items-center text-sm font-medium text-white light:text-foreground">

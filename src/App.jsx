@@ -64,10 +64,19 @@ import TermsConditions from "./pages/TermsConditions";
 import CookiePolicy from "./pages/CookiePolicy";
 import RefundPolicy from "./pages/RefundPolicy";
 import Footer from "./components/Footer";
-import { AuthProvider } from "./contexts/AuthContext";
+import { passwordless } from "@/utils/attendeeAuth";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import OrganizerOnboarding from "./pages/OrganizerOnboarding";
 import PromoterSupport from "./pages/PromoterSupport";
 import IntroLoader from "./components/IntroLoader/IntroLoader";
+
+function AccountProfile() {
+  const { user } = useAuth();
+  if (user?.sessionScope === "ATTENDEE" || (passwordless && user?.role === "USER")) {
+    return <Navigate to="/dashboard/profile" replace />;
+  }
+  return <Profile />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -350,7 +359,7 @@ const App = () => {
               {/* Protected Profile Routes */}
               <Route path="/profile" element={
                 <ProtectedRoute>
-                  <Profile />
+                  <AccountProfile />
                 </ProtectedRoute>
               } />
               

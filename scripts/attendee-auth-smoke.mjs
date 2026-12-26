@@ -1,0 +1,103 @@
+// Run against a local passwordless production build. All requests are fulfilled from disk or fixtures.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const base = 'https://attendee.test';
+const dist = process.env.SMOKE_DIST || 'dist';
+const html = await readFile(join(dist, 'index.html'));
+const assets = new Set(await readdir(join(dist, 'assets')));
+const directory = await mkdtemp(join(tmpdir(), 'mmp-attendee-'));
+const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new','--disable-gpu','--in-process-gpu','--disable-background-networking', '--remote-debugging-pipe', `--user-data-dir=${directory}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { windowsHide: true, stdio: ['ignore','ignore','ignore','pipe','pipe'] });
+let sessionId;
+let signedIn = false;
+const writes = [];
+const errors = [];
+try {
+  let serial = 0;
+  const pending = new Map();
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++serial;
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`Timeout: ${method}`)); }, 15000);
+    pending.set(id, { resolve: value => { clearTimeout(timeout); resolve(value); }, reject });
+    chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  });
+  let buffer = "";
+  chrome.stdio[4].setEncoding("utf8");
+  chrome.stdio[4].on("data", chunk => {
+    const messages = (buffer + chunk).split("\0");
+    buffer = messages.pop();
+    messages.forEach(receive);
+  });
+  async function receive(data) {
+    const message = JSON.parse(data);
+    if (message.id) { const item = pending.get(message.id); pending.delete(message.id); if (message.error) item?.reject(new Error(message.error.message)); else item?.resolve(message.result); return; }
+    if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
+    if (message.method !== 'Fetch.requestPaused') return;
+    const { requestId, request } = message.params;
+    const path = new URL(request.url).pathname;
+    if (!path.startsWith("/api/")) {
+      const asset = path.match(/^\/assets\/([a-zA-Z0-9_.-]+)\.(js|css)$/);
+      const document = message.params.resourceType === 'Document';
+      const mime = asset ? (asset[2] === "js" ? "text/javascript" : "text/css") : "text/html";
+      const body = asset && assets.has(path.slice(8)) ? await readFile(join(dist, path)) : document ? html : Buffer.alloc(0);
+      return send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{name:"Content-Type",value:mime}], body:body.toString("base64") });
+    }
+    if (path === "/api/public/events/music/tickets") await delay(150);
+    if (request.method === 'POST' || request.method === 'PATCH') writes.push({ path, method: request.method, body: JSON.parse(request.postData || '{}') });
+    let payload = {};
+    const user = { profileCompletion: {missingFields:["name","phone"]}, id: "fixture", name: null, email: "test@example.com", phone: null, role: "USER", sessionScope: "ATTENDEE" };
+    if (path.endsWith("/demo/music")) payload = {
+      id: "music", title: "Live Music", startDate: "2099-01-01T12:00:00Z", endDate: "2099-01-01T14:00:00Z",
+      eventStatus: "UPCOMING", publishStatus: "PUBLISHED", type: "EXCLUSIVE",
+    };
+    if (path.endsWith("/music/tickets")) payload = [{ id: "ticket", name: "General", price: 500, totalQty: 10 }];
+    if (path.endsWith("/auth/me") && signedIn) payload = { user, role: "USER", roles: ["USER"] };
+    if (path.endsWith("/attendee/send-otp")) payload = { resendAfterSeconds: 60 };
+    if (path.endsWith("/attendee/verify-otp") && request.method === "POST") {
+      signedIn = true;
+      payload = { user, isNewUser: true };
+    }
+    await send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: base }, { name: 'Access-Control-Allow-Credentials', value: 'true' }, { name: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, PATCH, OPTIONS' }], body: Buffer.from(JSON.stringify({ success: true, data: payload })).toString('base64') });
+  };
+  const evaluate = async expression => { const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true }); assert.ok(!result.exceptionDetails, JSON.stringify(result.exceptionDetails)); return result.result.value; };
+  const until = async expression => { for (let i = 0; i < 100; i++) { if (await evaluate(expression)) return; await delay(100); } throw new Error(`Timed out: ${expression}\n${await evaluate('document.body.innerText.slice(0, 1000)')}`); };
+  const visit = async path => { await send('Page.navigate', { url: base + path }); };
+  const {targetId} = await send('Target.createTarget', {url:'about:blank'});
+  ({sessionId} = await send('Target.attachToTarget', {targetId, flatten:true}));
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await visit("/auth?type=user&mode=signup");
+  await until('!!document.querySelector("input[type=email]")');
+  assert.equal(await evaluate('document.querySelectorAll("input[type=password]").length'), 0);
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  await evaluate('document.querySelector("input[type=email]").focus()');
+  await send("Input.insertText", { text: "Test@example.com" });
+  await evaluate('document.querySelector("input[type=email]").form.requestSubmit()');
+  await until('!!document.querySelector("input[autocomplete=one-time-code]")');
+  await evaluate('document.querySelector("input[autocomplete=one-time-code]").focus()');
+  await send("Input.insertText", { text: "123456" });
+  await until('location.pathname === "/dashboard"');
+  assert.deepEqual(writes.filter(x => x.path.includes("/attendee/")).map(x => x.body),
+    [{email: "test@example.com"}, {email: "test@example.com", otp: "123456"}]);
+  await evaluate('sessionStorage.setItem("pendingBooking", JSON.stringify({ timestamp: Date.now(), ticketQuantities: {ticket:2}, returnUrl: "/events/demo/music?source=link" }))');
+  await visit("/auth/google/callback?success=true");
+  await until('!!document.querySelector("#fullName")');
+  assert.equal(await evaluate('location.pathname + location.search'), '/events/demo/music?source=link');
+  assert.equal(await evaluate('document.querySelector("#email").value'), 'test@example.com');
+  assert.equal(await evaluate('document.querySelector("#phone").value'), '');
+  assert.equal(await evaluate('document.querySelector("#fullName").value'), '');
+  signedIn = false;
+  await visit("/auth?type=organizer");
+  await until('!!document.querySelector("input[type=password]")');
+  assert.deepEqual(errors, []);
+  console.log("PASS mobile attendee OTP, Google booking recovery and organizer login");
+} finally {
+  chrome.stdio[3].end();
+  chrome.kill();
+}

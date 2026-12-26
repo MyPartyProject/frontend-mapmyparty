@@ -69,8 +69,8 @@ const getStoredUserInfo = () => {
   }
 
   return {
-    name: storedProfile.name || sessionStorage.getItem("userName") || "User",
-    email: storedProfile.email || sessionStorage.getItem("userEmail") || "user@example.com",
+    name: storedProfile.name || sessionStorage.getItem("userName") || "Attendee",
+    email: storedProfile.email || sessionStorage.getItem("userEmail") || "",
     avatar: storedProfile.avatar || storedProfile.avatarUrl || sessionStorage.getItem("userAvatar") || null,
   };
 };

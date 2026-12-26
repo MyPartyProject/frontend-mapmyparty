@@ -1,3 +1,5 @@
+import AttendeeAuth from "@/components/AttendeeAuth";
+import { passwordless, pendingBookingUrl } from "@/utils/attendeeAuth";
 import { EventDetailSkeleton } from "@/components/loading/LoadingStates";
 import {
   useParams,
@@ -206,7 +208,7 @@ const EventDetailNew = () => {
     login: syncAuthSession,
   } = useAuth();
   const isPreviewMode = Boolean(eventId);
-  const { event, loading, error } = usePublicEventDetail(
+  const { event, loading, sectionsLoading, error } = usePublicEventDetail(
     organizerSlug,
     eventSlug,
     eventId || null,
@@ -681,8 +683,10 @@ const EventDetailNew = () => {
   // Resume booking after Google OAuth redirect
   useEffect(() => {
     if (isPreviewMode) return;
-    if (searchParams.get("resumeBooking") !== "true") return;
+    if (loading || sectionsLoading.tickets || !event?.tickets || searchParams.get("resumeBooking") !== "true") return;
 
+    const destination = pendingBookingUrl();
+    if (!destination || new URL(destination, location.origin).pathname !== location.pathname) return;
     const pendingRaw = sessionStorage.getItem("pendingBooking");
     sessionStorage.removeItem("pendingBooking");
 
@@ -694,7 +698,19 @@ const EventDetailNew = () => {
     try {
       const pending = JSON.parse(pendingRaw);
       if (pending.ticketQuantities) {
-        setTicketQuantities(pending.ticketQuantities);
+        const restored = {};
+        for (const [id, quantity] of Object.entries(pending.ticketQuantities)) {
+          const ticket = event.tickets.find(item => item.id === id);
+          if (Number.isInteger(quantity) && quantity > 0 && ticket && isTicketBookable(ticket)) {
+            restored[id] = Math.min(quantity, getTicketCap(ticket));
+          }
+        }
+        setTicketQuantities(restored);
+        if (!Object.values(restored).some(Boolean) ||
+            Object.entries(pending.ticketQuantities).some(([id, qty]) => qty && restored[id] !== qty)) {
+          toast.error("Ticket availability changed. Please review your selection.");
+          return;
+        }
       }
     } catch {
       return;
@@ -708,7 +724,7 @@ const EventDetailNew = () => {
       }
     };
     resumeAfterLoad();
-  }, [isPreviewMode, searchParams]);
+  }, [isPreviewMode, searchParams, event, loading, sectionsLoading.tickets]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -863,6 +879,11 @@ const EventDetailNew = () => {
   };
 
   const handleBillingSubmit = async (billingData) => {
+    if (!sessionUser?.id || sessionUser.id !== contextUser?.id) {
+      setBillingModalOpen(false);
+      toast.error("Your session changed. Please review your booking.");
+      return;
+    }
     if (isPreviewMode) return;
 
     const selectedTickets = event.tickets
@@ -871,6 +892,13 @@ const EventDetailNew = () => {
         quantity: ticketQuantities[ticket.id] || 0,
       }))
       .filter((t) => t.quantity > 0 && isTicketBookable(t));
+
+    if (!selectedTickets.length || selectedTickets.some(ticket => ticket.quantity > getTicketCap(ticket)) ||
+        selectedTickets.reduce((sum, ticket) => sum + ticket.quantity, 0) !== Object.values(ticketQuantities).reduce((sum, qty) => sum + qty, 0)) {
+      setBillingModalOpen(false);
+      toast.error("Ticket availability changed. Please review your selection.");
+      return;
+    }
 
     const payload = {
       eventId: event.id || event.eventId || id,
@@ -925,6 +953,7 @@ const EventDetailNew = () => {
       }
 
       const checkoutState = {
+        accountId: sessionUser?.id,
         eventSummary: {
           id: event?.id,
           title: event.title || event.eventTitle || event.name || "Event",
@@ -1059,13 +1088,13 @@ const EventDetailNew = () => {
     sessionStorage.setItem(
       "pendingBooking",
       JSON.stringify({
-        returnUrl: window.location.pathname,
+        returnUrl: window.location.pathname + window.location.search,
         ticketQuantities,
         timestamp: Date.now(),
       }),
     );
     const redirect = encodeURIComponent(window.location.href);
-    const googleAuthUrl = buildUrl(`/api/auth/google?redirect=${redirect}`);
+    const googleAuthUrl = buildUrl(passwordless ? "/api/auth/google?intent=attendee" : `/api/auth/google?redirect=${redirect}`);
     window.location.href = googleAuthUrl;
   };
 
@@ -2603,7 +2632,14 @@ const EventDetailNew = () => {
             </DialogDescription>
           </DialogHeader>
 
-          <Tabs value={authMode} onValueChange={setAuthMode} className="mt-2">
+          {passwordless ? (
+            <AttendeeAuth inline onGoogle={handleGoogleLogin} onSuccess={session => {
+              setSessionUser(session.user);
+              setIsSessionAuthed(true);
+              setAuthModalOpen(false);
+              setBillingModalOpen(true);
+            }} />
+          ) : <Tabs value={authMode} onValueChange={setAuthMode} className="mt-2">
             <TabsList className="grid grid-cols-2 bg-gray-800 light:bg-surface">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -2761,7 +2797,7 @@ const EventDetailNew = () => {
                 </Button>
               </form>
             </TabsContent>
-          </Tabs>
+          </Tabs>}
         </DialogContent>
       </Dialog>
 
