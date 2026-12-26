@@ -343,7 +343,7 @@ export function VenueSurface({ venue, preview = false }) {
                 onClick={focusBooking}
                 className="cta-primary shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-full text-sm font-semibold"
               >
-                Book a place{" "}
+                Book a table{" "}
                 <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] uppercase">
                   Free
                 </span>

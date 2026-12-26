@@ -223,7 +223,7 @@ export default function VenueBooking({ venue, preview = false }) {
         ) : (
           <>
             <h2 className="text-xl font-semibold tracking-tight">
-              Book a place
+              Book a table
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 mb-6">
               Request a table. No booking fee. Organizer approval required.
