@@ -1,3 +1,4 @@
+import { InlineSkeleton, EventCardSkeleton, ProfileSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Link, useNavigate, useLocation, Outlet } from "react-router-dom";
@@ -404,8 +405,9 @@ const NewUserDashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#050510] light:bg-background">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-white/10 border-t-[#D60024] light:border-border light:border-t-primary"></div>
+      <div className="mx-auto min-h-screen max-w-6xl p-6">
+        {location.pathname.endsWith("/profile") ? <ProfileSkeleton /> :
+          /\/(bookings|support)$/.test(location.pathname) ? <TableSkeleton /> : <EventCardSkeleton />}
       </div>
     );
   }
@@ -508,10 +510,7 @@ const NewUserDashboard = () => {
 
                 <div className="max-h-[26rem] overflow-y-auto py-1">
                   {searchLoading ? (
-                    <div className="flex items-center gap-2 px-4 py-5 text-sm text-white/55 light:text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin text-[#D60024] light:text-accent-foreground" />
-                      Searching...
-                    </div>
+                    <TableSkeleton rows={3} columns={1} />
                   ) : searchError ? (
                     <div className="px-4 py-5 text-sm text-red-300 light:text-destructive">
                       {searchError}
@@ -783,7 +782,7 @@ const NewUserDashboard = () => {
               disabled={locationLoading || (!pendingState && !stateInput && !selectedState)}
               className="disabled:opacity-50"
             >
-              {locationLoading ? "Loading..." : "Confirm location"}
+              {locationLoading ? <InlineSkeleton /> : "Confirm location"}
             </Button>
           </div>
 

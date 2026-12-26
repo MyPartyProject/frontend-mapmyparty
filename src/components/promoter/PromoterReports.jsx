@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import {
   CheckCircle2,
   CreditCard,
   Eye,
-  Loader,
   Pencil,
   RefreshCw,
   Search,
@@ -421,9 +421,7 @@ const PromoterReports = () => {
           )}
 
           {refundsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <TableSkeleton />
           ) : refunds.length === 0 ? (
             <div className="rounded-xl border border-border/60 bg-card/80 p-12 text-center text-muted-foreground">
               No refunds found.
@@ -547,9 +545,7 @@ const PromoterReports = () => {
           )}
 
           {auditLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            <TableSkeleton />
           ) : auditLogs.length === 0 ? (
             <div className="rounded-xl border border-border/60 bg-card/80 p-12 text-center text-muted-foreground">
               No audit logs found.

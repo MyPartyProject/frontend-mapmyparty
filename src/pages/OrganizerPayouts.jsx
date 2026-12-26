@@ -1,3 +1,4 @@
+import { InlineSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from "@/config/api";
@@ -5,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   ChevronLeft,
   ChevronRight,
-  Loader,
   IndianRupee,
   Calendar,
   Filter,
@@ -139,10 +139,10 @@ const OrganizerPayouts = () => {
           <div className="text-left lg:text-right">
             <p className="text-xs text-white/40 light:text-muted-foreground">Open balance</p>
             <p className={`text-xl font-semibold tracking-tight ${balanceAdjustments.summary?.openRemainingAmountCents > 0 ? "text-yellow-300 light:text-warning" : "text-green-300 light:text-success"}`}>
-              {balanceError || balanceLoading ? "Unavailable" : `Rs. ${((balanceAdjustments.summary?.openRemainingAmountCents || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`}
+              {balanceLoading ? <InlineSkeleton className="h-6 w-28" /> : balanceError ? "Unavailable" : `Rs. ${((balanceAdjustments.summary?.openRemainingAmountCents || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`}
             </p>
             <p className="text-xs text-white/40 light:text-muted-foreground">
-              {balanceAdjustments.summary?.openAdjustmentCount || 0} open adjustment(s)
+              {balanceLoading ? <InlineSkeleton /> : `${balanceAdjustments.summary?.openAdjustmentCount || 0} open adjustment(s)`}
             </p>
           </div>
         </div>
@@ -203,10 +203,8 @@ const OrganizerPayouts = () => {
           </div>
         </div>
         {error && <p role="alert" className="px-4 pt-4 text-sm text-destructive">{error}</p>}
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader className="w-6 h-6 animate-spin text-white/60 light:text-muted-foreground" />
-          </div>
+        {loading && !payouts.length ? (
+          <TableSkeleton />
         ) : payouts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-white/40 light:text-muted-foreground">
             <IndianRupee className="w-8 h-8 mb-3 opacity-50" />

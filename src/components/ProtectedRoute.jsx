@@ -1,3 +1,5 @@
+import { MMPLogoLoader } from "@/components/loading/LoadingStates";
+import OrganizerPageSkeleton from "@/components/loading/OrganizerPageSkeleton";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,14 +63,7 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
   }, [isAuthenticated, location.pathname, normalizedRequiredRole, skipOrganizerOnboarding, user?.id]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-[#0b1220] via-[#0c1426] to-[#0a0f1a] flex items-center justify-center text-white light:from-background light:via-surface light:to-background light:text-foreground">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-full border-2 border-red-500/60 border-t-transparent animate-spin" />
-          <div className="text-sm text-white/70 light:text-muted-foreground">Checking your session...</div>
-        </div>
-      </div>
-    );
+    return <MMPLogoLoader />;
   }
 
   if (!isAuthenticated) {
@@ -118,14 +113,7 @@ const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding
     !location.pathname.startsWith("/organizer/onboarding");
 
   if (requiresOrganizerOnboarding && (onboardingLoading || onboardingStatus === null)) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-[#0b1220] via-[#0c1426] to-[#0a0f1a] flex items-center justify-center text-white light:from-background light:via-surface light:to-background light:text-foreground">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-full border-2 border-red-500/60 border-t-transparent animate-spin" />
-          <div className="text-sm text-white/70 light:text-muted-foreground">Checking organizer setup...</div>
-        </div>
-      </div>
-    );
+    return <OrganizerPageSkeleton />;
   }
 
   if (requiresOrganizerOnboarding && onboardingStatus && !onboardingStatus.completed) {

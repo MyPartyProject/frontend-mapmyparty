@@ -1,3 +1,4 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { bankVerificationMessage } from "@/utils/bankInput";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -698,7 +699,7 @@ const OrganizerProfileContent = ({ user }) => {
             className="flex items-center gap-2 px-4 py-2 rounded-xl cta-primary bg-primary text-primary-foreground shadow-[var(--shadow-card)] hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed light:bg-primaryCTA light:hover:bg-primaryCTA-hover"
           >
             <CreditCard className="w-4 h-4" />
-            {isBankLoading ? "Loading..." : "Bank Details"}
+            {isBankLoading ? <InlineSkeleton /> : "Bank Details"}
           </button>
           {!isEditing && (
             <button

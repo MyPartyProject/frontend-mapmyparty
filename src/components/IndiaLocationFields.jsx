@@ -1,3 +1,4 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { useQuery } from "@tanstack/react-query";
 import { GetState, GetCity } from "react-country-state-city";
 import { Label } from "@/components/ui/label";
@@ -14,7 +15,7 @@ function LocationField({ id, label, value, options, query, disabled, required, o
       <Label htmlFor={id}>{label}{required ? " *" : ""}</Label>
       <Select value={selected?.name || value || ""} onValueChange={onChange} disabled={disabled || query.isFetching} required={required}>
         <SelectTrigger id={id} className={className} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
-          <SelectValue placeholder={query.isFetching ? "Loading…" : placeholder} />
+          <SelectValue placeholder={query.isFetching ? <InlineSkeleton /> : placeholder} />
         </SelectTrigger>
         <SelectContent className={menuClassName}>
           {savedValue && <SelectItem value={value} disabled>{value} (saved)</SelectItem>}

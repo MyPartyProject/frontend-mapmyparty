@@ -1,10 +1,11 @@
+import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, Building2, Calendar, LifeBuoy, Loader2, Mail, Phone, ShieldCheck, User } from "lucide-react";
+import { AlertCircle, Building2, Calendar, LifeBuoy, Mail, Phone, ShieldCheck, User } from "lucide-react";
 import { apiFetch } from "@/config/api";
 import { toast } from "sonner";
 
@@ -80,10 +81,7 @@ export default function AttendeeProfile() {
   if (loading) {
     return (
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-10 text-center light:border-border light:bg-muted">
-          <Loader2 className="h-8 w-8 animate-spin text-white/30 mx-auto mb-3 light:text-muted-foreground" />
-          <p className="text-sm text-white/50 light:text-muted-foreground">Loading profile...</p>
-        </div>
+        <ProfileSkeleton />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { InlineSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QrCode, ShieldCheck, LogOut, ArrowLeft, ArrowRight, RefreshCw, Lock, CalendarDays, MapPin, Users, Ticket, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
@@ -180,10 +181,10 @@ function AgentWorkspace({ eventId }) {
     </header>
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       {eventId ? <Link className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" to="/entry-agent/events"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Your events</Link> : <p className="text-sm text-muted-foreground">Your shift, at a glance</p>}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span role="status">{stale ? 'Connection interrupted · totals may be outdated' : updated ? 'Updated ' + updated.toLocaleTimeString() : refreshing ? 'Loading your workspace…' : 'Workspace unavailable'}</span><Button variant="ghost" className={button} disabled={refreshing || busy} onClick={refresh}><RefreshCw aria-hidden="true" className={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} /> Refresh</Button></div>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span role="status">{stale ? 'Connection interrupted · totals may be outdated' : updated ? 'Updated ' + updated.toLocaleTimeString() : refreshing ? <InlineSkeleton /> : 'Workspace unavailable'}</span><Button variant="ghost" className={button} disabled={refreshing || busy} onClick={refresh}><RefreshCw aria-hidden="true" className={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} /> Refresh</Button></div>
     </div>
     {error && <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"><AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" /><p>{error}</p></div>}
-    {!data && !error && <div className={panel + ' flex min-h-40 items-center justify-center gap-3 text-muted-foreground'} role="status"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading your workspace…</div>}
+    {!data && !error && <TableSkeleton className={panel} />}
     {!data && error && <div className={panel}><h2 className="text-xl font-bold">Let's get you back on track</h2><p className="text-sm text-muted-foreground">Refresh to try again, or contact your organizer if your access has changed.</p><Button className={button} disabled={refreshing} onClick={refresh}>Try again</Button></div>}
     {!eventId && data && <>
       <div className="space-y-2"><h1 className="text-3xl font-bold tracking-tight">Your events</h1><p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Choose an event to welcome your guests. Entry access unlocks at 00:00 IST on the start date and stays available until the event ends.</p></div>

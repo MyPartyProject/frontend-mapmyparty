@@ -1,3 +1,4 @@
+import OrganizerPageSkeleton from "@/components/loading/OrganizerPageSkeleton";
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -66,9 +67,11 @@ export default function OrganizerAccessGate({ children }) {
     };
   }, [user.id, queryClient]);
 
-  if (!access) return <div className="min-h-screen bg-background p-6 text-sm text-foreground" role="status">
-    {failed ? 'Unable to verify organizer access. Please refresh to retry.' : 'Checking organizer access…'}
-  </div>;
+  if (!access) return failed ? (
+    <div className="min-h-screen bg-background p-6 text-sm text-foreground" role="status">
+      Unable to verify organizer access. Please refresh to retry.
+    </div>
+  ) : <OrganizerPageSkeleton />;
   if (!access.isSuspended) return children;
   if (venuesEnabled && pathname === '/organizer/venue-reservations') return <main className="mx-auto max-w-6xl p-4 space-y-4"><p className="rounded-lg border p-4">Organization suspended. You can resolve existing venue reservations, but cannot confirm new requests.</p><Link to="/organizer/support" className="underline">Contact support</Link><OrganizerVenueReservations resolutionOnly /></main>;
   if (pathname !== '/organizer/support') return <Navigate to="/organizer/support" replace />;

@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/loading/LoadingStates";
 import VenueDatePicker from "./VenueDatePicker";
 import IndiaLocationFields from "@/components/IndiaLocationFields";
 import "@/styles/venue-management.css";
@@ -914,7 +915,11 @@ export default function OrganizerVenues() {
         <h1 className="text-2xl font-semibold">My venues</h1>
         <Button onClick={() => setEditor({})}>Register venue</Button>
       </div>
-      {isLoading && <p>Loading venues…</p>}
+      {isLoading && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map(id => <SectionSkeleton key={id} rows={1} />)}
+        </div>
+      )}
       {error && <p role="alert">{error.message}</p>}
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {data?.items.map((venue) => (

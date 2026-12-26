@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useTheme } from "next-themes";
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
@@ -341,14 +342,7 @@ export default function UserProfile() {
   ], [handleEditClick, hasPassword, isCreatePasswordFlow, profile]);
 
   if (loading) {
-    return (
-      <div className="w-full h-full flex items-center justify-center min-h-[60vh]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-[#D60024] light:border-border light:border-t-primary"></div>
-          <p className="text-sm text-white/40 light:text-muted-foreground">Loading profile...</p>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (error) {

@@ -1239,10 +1239,10 @@ export default function BrowseEvents({ showPublicHeader = false }) {
         </div>
 
         {loading && (
-          <div className={`mt-6 ${categoryEventGridClass}`}>
+          <div role="status" aria-label="Loading events" className={`mt-6 ${categoryEventGridClass}`}>
             {[1, 2, 3, 4, 5, 6].map((index) => (
               <div key={index} className={MOBILE_EVENT_ITEM_CLASS}>
-                <div className="animate-pulse rounded-lg border border-border/40 bg-card/70">
+                <div className="mmp-shimmer relative overflow-hidden rounded-lg border border-border/40 bg-card/70">
                   <div className="h-44 rounded-t-lg bg-muted/40" />
                   <div className="space-y-3 p-4">
                     <div className="h-4 w-3/4 rounded bg-muted/50" />

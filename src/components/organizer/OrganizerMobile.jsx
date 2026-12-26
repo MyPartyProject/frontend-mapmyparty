@@ -1,3 +1,4 @@
+import { DashboardSkeleton, SectionSkeleton } from "@/components/loading/LoadingStates";
 import OrganizerPayouts from '@/pages/OrganizerPayouts';
 import OrganizerVenues from '@/components/venues/OrganizerVenues';
 import OrganizerVenueReservations from '@/components/venues/OrganizerVenueReservations';
@@ -29,8 +30,8 @@ const date = (value) => {
   return new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 };
 
-function LoadState({ loading, error, retry, children }) {
-  if (loading) return <p role="status" className={`${card} text-sm text-muted-foreground`}>Loading…</p>;
+function LoadState({ loading, error, retry, children, fallback = <SectionSkeleton /> }) {
+  if (loading) return fallback;
   if (error) return <div role="alert" className={`${card} space-y-3`}><p className="text-sm">Unable to load this information.</p><button className={control} onClick={retry}><RefreshCw size={16} />Try again</button></div>;
   return children;
 }
@@ -41,8 +42,8 @@ function Overview() {
   const totals = organizerMobileTotals(analytics);
   const period = analytics?.summary?.period;
   return <div className="organizer-mobile-overview space-y-4">
-    <LoadState loading={loading} error={error} retry={refresh}>
-      <section aria-label="Organizer summary" className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+    <LoadState loading={loading && !analytics} error={error} retry={refresh} fallback={<DashboardSkeleton compact />}>
+      <section aria-label="Organizer summary" className="mmp-reveal grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
         {[
           ["Events", number(totals.events), "All time"],
           ["Tickets sold", number(totals.tickets), "All time"],
@@ -54,7 +55,7 @@ function Overview() {
         </div>)}
       </section>
     </LoadState>
-    <OrganizerAnalyticsSnapshot analytics={analytics} loading={loading} error={error} compact />
+    <OrganizerAnalyticsSnapshot analytics={analytics} loading={loading && !analytics} error={error} compact />
     <Link className={`${control} w-full`} to="/organizer/myevents">View your events</Link>
   </div>;
 }

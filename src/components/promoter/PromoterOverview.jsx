@@ -1,3 +1,4 @@
+import { InlineSkeleton, DashboardSkeleton } from "@/components/loading/LoadingStates";
 import { useState } from "react";
 import { dashboardMonths } from "@/hooks/usePromoterDashboard";
 import { Link, useOutletContext } from "react-router-dom";
@@ -137,12 +138,9 @@ const PromoterOverview = () => {
           </div>
           {dateError && <p role="alert" className="mb-3 text-sm text-destructive">{dateError}</p>}
           {dashboardError ? <p role="alert" className="py-6 text-destructive">{dashboardError}</p> : dashboardLoading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <RefreshCw className="mr-3 h-5 w-5 animate-spin" />
-              Loading dashboard data...
-            </div>
+            <DashboardSkeleton />
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mmp-reveal grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {data.stats.map((item) => (
                 <Card key={item.title} className="bg-background/70 border-border/60">
                   <CardContent className="flex items-center justify-between p-4">
@@ -185,7 +183,7 @@ const PromoterOverview = () => {
                   <CardTitle className="text-base">{task.title}</CardTitle>
                 </div>
                 <Badge variant="outline" className="border-border/60">
-                  {summaryLoading ? "..." : task.value}
+                  {summaryLoading ? <InlineSkeleton className="h-3 w-5" /> : task.value}
                 </Badge>
               </div>
               <CardDescription className="text-muted-foreground">{task.description}</CardDescription>

@@ -1,3 +1,4 @@
+import { EventCardSkeleton, InlineSkeleton } from "@/components/loading/LoadingStates";
 import PublicationStatus from '@/components/organizer/PublicationStatus';
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -281,7 +282,7 @@ const MyEvents = () => {
                 className="inline-flex h-8 min-w-[6.25rem] items-center justify-between gap-2 rounded-full border border-border/50 bg-background/55 px-3 text-[11px] leading-none transition-all duration-200 hover:border-border hover:bg-muted/40"
               >
                 <span className="font-medium text-muted-foreground">{s.label}</span>
-                <span className="font-semibold text-foreground">{s.value}</span>
+                <span className="font-semibold text-foreground">{loading ? <InlineSkeleton className="h-3 w-5" /> : s.value}</span>
               </div>
             ))}
           </div>
@@ -309,10 +310,7 @@ const MyEvents = () => {
 
       {/* Loading */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-20">
-          <Loader className="w-5 h-5 text-muted-foreground animate-spin mb-3" />
-          <p className="text-sm text-muted-foreground">Loading events...</p>
-        </div>
+        <EventCardSkeleton className="sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 lg:gap-5" />
       )}
 
       {/* Error */}
@@ -326,7 +324,7 @@ const MyEvents = () => {
       {!loading && (
         <>
           {/* Event Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
+          <div className="mmp-reveal grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
             {paginatedEvents.map((event, i) => {
               const pub = getPublishBadge(event.publishStatus);
               const state = getStateBadge(event.eventStatus);

@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/loading/LoadingStates";
 import { useRef, useState } from 'react';
 import { Download, Mail } from 'lucide-react';
 import { toast } from 'sonner';
@@ -61,7 +62,7 @@ export default function PayoutDocumentActions({ payout }) {
     <Dialog open={open} onOpenChange={value => { if (!sending) setOpen(value); }}>
       <DialogContent>
         <DialogHeader><DialogTitle>Email payout document</DialogTitle><DialogDescription>Send one combined invoice and settlement statement PDF to the organizer.</DialogDescription></DialogHeader>
-        {loading ? <p>Loading email details…</p> : loadError ? <p role="alert">{loadError}</p> : details && <>
+        {loading ? <SectionSkeleton rows={2} /> : loadError ? <p role="alert">{loadError}</p> : details && <>
           <p className="font-medium">{details.eventTitle || payout.event?.title}</p>
           <p className="text-sm">Payout status: {details.payoutStatus}</p>
           <p className="text-sm break-all">To: {details.recipientEmail || 'Organizer email is missing. You can still download the PDF.'}</p>

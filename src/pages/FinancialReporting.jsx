@@ -1,3 +1,4 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { progressPercent } from "@/lib/progress";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -565,7 +566,7 @@ const FinancialReporting = () => {
                 <p className="text-sm text-white/60 light:text-muted-foreground">Cashflow across bookings / payouts / refunds</p>
                 <h3 className="text-lg font-semibold">Revenue vs Payouts</h3>
               </div>
-              {loading && <Loader2 className="w-6 h-6 text-white/60 animate-spin light:text-muted-foreground" />}
+              {loading && <InlineSkeleton />}
             </div>
             <StackedBars data={chartTrend} />
             <div className="flex gap-4 mt-6 text-sm text-white/70 light:text-muted-foreground">

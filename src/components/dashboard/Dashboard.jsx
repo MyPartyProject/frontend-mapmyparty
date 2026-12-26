@@ -115,7 +115,7 @@ const Dashboard = () => {
 
   // Skeleton loading card
   const SkeletonCard = ({ className = "" }) => (
-    <div className={`rounded-xl bg-white/[0.04] border border-white/[0.06] animate-pulse  light:bg-muted light:border-border ${className} light:bg-muted light:border-border`}>
+    <div className={`rounded-xl bg-white/[0.04] border border-white/[0.06] mmp-shimmer relative overflow-hidden  light:bg-muted light:border-border ${className} light:bg-muted light:border-border`}>
       <div className="h-44 bg-white/[0.06] rounded-t-xl light:bg-muted" />
       <div className="p-4 space-y-3">
         <div className="h-4 bg-white/[0.08] rounded w-3/4 light:bg-muted" />
@@ -302,7 +302,7 @@ const Dashboard = () => {
           {loadingUpcoming ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-14 rounded-lg bg-white/[0.04] animate-pulse light:bg-muted" />
+                <div key={i} className="h-14 rounded-lg bg-white/[0.04] mmp-shimmer relative overflow-hidden light:bg-muted" />
               ))}
             </div>
           ) : upcomingEvents.length === 0 ? (

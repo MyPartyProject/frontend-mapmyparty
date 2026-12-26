@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/config/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,7 +44,7 @@ export default function OrganizerPayoutFees() {
     <CardContent className="space-y-4">
       <p className="text-sm text-muted-foreground">Deducted from organizer payouts. Changes apply to subsequent payout calculations; saved payouts are not automatically recalculated.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {!config && busy && <p role="status">Loading payout fees...</p>}
+      {!config && busy && <FormSkeleton fields={2} />}
       <form onSubmit={save} className="space-y-4">
         <fieldset disabled={busy || !config} className="grid gap-4 sm:grid-cols-2">
           {['Exclusive events', 'Non-exclusive events'].map((label, index) => <div key={label} className="space-y-2">

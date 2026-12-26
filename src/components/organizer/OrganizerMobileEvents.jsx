@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import PublicationStatus from './PublicationStatus';
 import EventSettlementSummary from './EventSettlementSummary';
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -31,7 +32,7 @@ function Status({ event }) {
 }
 
 function QueryState({ query, children }) {
-  if (query.isPending) return <p role="status" className={`${card} text-sm text-muted-foreground`}>Loading events…</p>;
+  if (query.isPending) return <TableSkeleton />;
   if (query.error) {
     const unavailable = [403, 404].includes(query.error.status);
     return <div role="alert" className={`${card} space-y-3`}><p className="text-sm">{unavailable ? "This event is unavailable or you do not have access to it." : "Unable to load event information."}</p>{!unavailable && <button className={button} onClick={() => query.refetch()}>Try again</button>}</div>;

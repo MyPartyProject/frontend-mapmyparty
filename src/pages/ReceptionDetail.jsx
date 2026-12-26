@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/loading/LoadingStates";
 import { useEventMetadataRefresh } from '@/hooks/useEventMetadataRefresh';
 import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -13,7 +14,6 @@ import {
   CheckCircle2,
   XCircle,
   Info,
-  Loader2,
   ArrowLeft,
   Layers,
 } from "lucide-react";
@@ -283,12 +283,7 @@ const ReceptionDetail = () => {
 
   if (loading && !event) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#05060c] via-[#0a0f1c] to-[#05060c] text-white light:from-surface light:via-background light:to-surface light:text-foreground">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-10 h-10 animate-spin text-emerald-300 light:text-success" />
-          <p className="text-sm text-white/70 light:text-muted-foreground">Loading reception...</p>
-        </div>
-      </div>
+      <SectionSkeleton rows={5} className="mx-auto min-h-screen max-w-6xl p-6" />
     );
   }
 

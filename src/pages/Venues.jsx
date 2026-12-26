@@ -1,3 +1,4 @@
+import { EventCardSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useRef, useState } from "react";
 import { Search, MapPin, Store, X, ArrowUpRight } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -99,7 +100,7 @@ export default function Venues() {
             </div>
           </section>
           <section aria-label="Venues list" aria-busy={isFetching} className="mx-auto max-w-[1152px]">
-            {isFetching && !results && <p role="status" className="py-[40px] text-center">Loading venues…</p>}
+            {isFetching && !results && <EventCardSkeleton />}
             {error && <p role="alert" className="py-[40px] text-center">{error.message}</p>}
             <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2 lg:grid-cols-3">
               {results?.items.map(venue => {

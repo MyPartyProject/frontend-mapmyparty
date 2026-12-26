@@ -1,5 +1,6 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { useState } from "react";
-import { Search, Loader2, Calendar, MapPin, Users, ArrowRight } from "lucide-react";
+import { Search, Calendar, MapPin, Users, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -132,10 +133,7 @@ const ListTableTemplate = ({
               {/* Main Content - List View */}
               <div className="flex-1">
                 {loading ? (
-                  <div className="flex flex-col items-center justify-center py-20">
-                    <Loader2 className="w-12 h-12 animate-spin text-primary mb-4 light:text-accent-foreground" />
-                    <p className="text-muted-foreground">Loading events...</p>
-                  </div>
+                  <TableSkeleton />
                 ) : (
                   <>
                     {error && (

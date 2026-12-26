@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/loading/LoadingStates";
 import OrganizerPayoutFees from './OrganizerPayoutFees';
 import IndiaLocationFields from "@/components/IndiaLocationFields";
 import { useEffect, useMemo, useState } from "react";
@@ -184,10 +185,7 @@ const PromoterPlatformConfig = () => {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <RefreshCw className="mr-3 h-5 w-5 animate-spin" />
-              Loading platform configuration...
-            </div>
+            <FormSkeleton />
           ) : (
             <form className="space-y-6" onSubmit={handleSubmit}>
               <fieldset disabled={saving || uploading} className="space-y-6">

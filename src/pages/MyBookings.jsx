@@ -1,3 +1,4 @@
+import { InlineSkeleton, TableSkeleton, SectionSkeleton } from "@/components/loading/LoadingStates";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Ticket, Calendar, MapPin, Loader2, Receipt, CreditCard, Download, Search, ChevronRight, Star, Eye, LifeBuoy } from "lucide-react";
 import { useRef } from "react";
@@ -403,7 +404,7 @@ const MyBookings = ({
                 <Icon aria-hidden="true" className={`h-4 w-4 shrink-0 ${color}`} />
                 <div className="min-w-0">
                   <dt className="text-[10px] sm:text-xs text-white/50 light:text-muted-foreground">{label}</dt>
-                  <dd className="text-sm font-semibold text-white break-words light:text-foreground">{value}</dd>
+                  <dd className="text-sm font-semibold text-white break-words light:text-foreground">{loading && value === "—" ? <InlineSkeleton className="w-10" /> : value}</dd>
                 </div>
               </div>
             ))}
@@ -496,10 +497,7 @@ const MyBookings = ({
         <h2 className="text-base font-bold text-white light:text-foreground">All Bookings</h2>
 
         {loading && !hasBookings ? (
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-12 text-center light:border-border light:bg-muted">
-            <Loader2 className="w-8 h-8 mx-auto animate-spin text-white/20 mb-3 light:text-muted-foreground" />
-            <p className="text-sm text-white/40 light:text-muted-foreground">Loading bookings...</p>
-          </div>
+          <TableSkeleton className="rounded-xl border border-border bg-card" />
         ) : error && !hasBookings ? null : showEmptyState ? (
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-12 text-center light:border-border light:bg-muted">
             <Ticket className="w-10 h-10 text-white/15 mx-auto mb-3 light:text-muted-foreground" />
@@ -667,10 +665,7 @@ const MyBookings = ({
           </DialogHeader>
           <div className="p-5 overflow-y-auto max-h-[calc(85vh-80px)]">
             {ticketsLoading ? (
-              <div className="flex flex-col items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-white/20 mb-3 light:text-muted-foreground" />
-                <p className="text-sm text-white/40 light:text-muted-foreground">Loading tickets...</p>
-              </div>
+              <SectionSkeleton rows={2} />
             ) : selectedBookingTickets.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12">
                 <Ticket className="w-10 h-10 text-white/15 mb-3 light:text-muted-foreground" />

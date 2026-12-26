@@ -1,3 +1,4 @@
+import { InlineSkeleton, SectionSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import UpcomingSettlements from '@/components/organizer/UpcomingSettlements';
 import PayoutDocumentActions from './PayoutDocumentActions';
 import { apiFetch } from '@/config/api';
@@ -24,7 +25,6 @@ import {
   Clock3,
   Eye,
   FileText,
-  Loader,
   PauseCircle,
   Plus,
   RefreshCw,
@@ -268,9 +268,7 @@ const PayoutDetailModal = ({
         </DialogHeader>
 
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <SectionSkeleton />
         ) : (
           payout && (
             <div className="space-y-5">
@@ -588,9 +586,7 @@ const BalanceAdjustmentsModal = ({
                 <h3 className="text-sm font-semibold">Adjustment history</h3>
               </div>
               {loading ? (
-                <div className="flex items-center justify-center py-10">
-                  <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-                </div>
+                <TableSkeleton />
               ) : items.length === 0 ? (
                 <div className="px-4 py-10 text-center text-sm text-muted-foreground">
                   No balance adjustments found for this organizer.
@@ -1081,10 +1077,11 @@ const PromoterPayouts = () => {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <label htmlFor="payout-organizer" className="text-sm font-medium">Organizer</label>
+                    {organizersLoading && <InlineSkeleton className="h-3 w-24" />}
                     <select id="payout-organizer" aria-label="Select organizer" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                       value={organizerId} disabled={organizersLoading}
                       onChange={e => { resetEventSelection(); setOrganizerId(e.target.value); setEventPage(1); setEventPages(1); }}>
-                      <option value="">{organizersLoading ? "Loading organizers..." : "Select organizer"}</option>
+                      <option value="">Select organizer</option>
                       {organizers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                     </select>
                     {!organizersLoading && !organizers.length && <p className="text-xs text-muted-foreground">No organizers found.</p>}
@@ -1096,10 +1093,11 @@ const PromoterPayouts = () => {
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="payout-event" className="text-sm font-medium">Completed event</label>
+                    {eventsLoading && <InlineSkeleton className="h-3 w-24" />}
                     <select id="payout-event" aria-label="Select completed event" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                       value={createForm.eventId} disabled={!organizerId || eventsLoading}
                       onChange={e => { invalidatePreview(); setLastTotals(null); setCreateForm({ eventId: e.target.value, remarks: "" }); setFinancialForm(emptyInputs()); }}>
-                      <option value="">{eventsLoading ? "Loading events..." : "Select completed event"}</option>
+                      <option value="">Select completed event</option>
                       {events.map(event => <option key={event.id} value={event.id}>{event.title} - {formatDate(event.endDate)}</option>)}
                     </select>
                     {organizerId && !eventsLoading && !events.length && <p className="text-xs text-muted-foreground">No completed events.</p>}
@@ -1112,7 +1110,7 @@ const PromoterPayouts = () => {
                 </div>
                 {createForm.eventId && <PayoutInputs compact value={financialForm} totals={lastTotals} disabled={isCreating || Boolean(preview?.existingPayout)}
                   onChange={value => { invalidatePreview(); setFinancialForm(value); }} />}
-                {previewLoading && <p role="status" className="text-sm text-muted-foreground">Calculating...</p>}
+                {previewLoading && <SectionSkeleton rows={2} />}
                 {createError && <p role="alert" className="text-sm text-destructive">{createError}</p>}
                 {preview?.existingPayout && <div role="status" className="space-y-2 border-t pt-4 text-sm">
                   <p>A payout already exists for this event.</p>
@@ -1183,9 +1181,7 @@ const PromoterPayouts = () => {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
+        <TableSkeleton />
       ) : (
         <div className="space-y-3">
           {items.length === 0 ? (

@@ -1,3 +1,4 @@
+import { InlineSkeleton, TableSkeleton, SectionSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -730,15 +731,12 @@ const SupportWorkspace = ({
           <CardHeader>
             <CardTitle className="text-white light:text-foreground">{isStaff ? "Ticket Queue" : "Your Tickets"}</CardTitle>
             <CardDescription className="text-white/45 light:text-muted-foreground">
-              {loadingTickets ? "Loading..." : `${tickets.length} ticket${tickets.length === 1 ? "" : "s"}`}
+              {loadingTickets ? <InlineSkeleton /> : `${tickets.length} ticket${tickets.length === 1 ? "" : "s"}`}
             </CardDescription>
           </CardHeader>
           <CardContent className={isStaff ? "space-y-3" : ""}>
             {loadingTickets ? (
-              <div className="flex items-center justify-center py-12 text-white/50 light:text-muted-foreground">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Loading tickets...
-              </div>
+              <TableSkeleton columns={1} />
             ) : tickets.length === 0 ? (
               <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-center light:border-border light:bg-muted">
                 <LifeBuoy className="mx-auto mb-3 h-8 w-8 text-white/25 light:text-muted-foreground" />
@@ -809,10 +807,7 @@ const SupportWorkspace = ({
           </CardHeader>
           <CardContent className="space-y-5">
             {loadingDetail ? (
-              <div className="flex items-center justify-center py-20 text-white/50 light:text-muted-foreground">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Loading detail...
-              </div>
+              <SectionSkeleton />
             ) : !selectedTicket ? (
               <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 text-center light:border-border light:bg-muted">
                 <MessageSquare className="mx-auto mb-3 h-8 w-8 text-white/25 light:text-muted-foreground" />
@@ -1169,10 +1164,7 @@ const SupportWorkspace = ({
               </DialogHeader>
               <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto px-4 py-4 sm:px-6">
                 {loadingDetail ? (
-                  <div className="flex items-center justify-center py-20 text-white/50 light:text-muted-foreground">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Loading detail...
-                  </div>
+                  <SectionSkeleton />
                 ) : !selectedTicket ? (
                   <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 text-center light:border-border light:bg-muted">
                     <MessageSquare className="mx-auto mb-3 h-8 w-8 text-white/25 light:text-muted-foreground" />

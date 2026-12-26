@@ -1,3 +1,4 @@
+import { EventDetailSkeleton } from "@/components/loading/LoadingStates";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -137,11 +138,7 @@ const EventOverviewPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0b1426] text-white light:bg-card light:text-foreground">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#ff6a63] light:border-primary" />
-      </div>
-    );
+    return <EventDetailSkeleton />;
   }
 
   if (error || !event) {

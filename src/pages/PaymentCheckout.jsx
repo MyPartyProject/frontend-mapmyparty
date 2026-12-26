@@ -1,3 +1,4 @@
+import { CheckoutSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -498,7 +499,7 @@ const PaymentCheckout = () => {
   };
 
   if (restoreError) return <div className="p-6 space-y-4" role="alert"><p>{restoreError}</p><Button onClick={() => navigate('/dashboard/bookings')}>Return to My Bookings</Button></div>;
-  if (!checkoutReady) return <div className="p-6" role="status">Loading checkout...</div>;
+  if (!checkoutReady) return <CheckoutSkeleton />;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0b1220] via-[#0c1120] to-[#05070f] text-white light:from-background light:via-surface light:to-surface light:text-foreground">

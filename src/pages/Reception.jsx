@@ -1,7 +1,8 @@
+import { EventCardSkeleton } from "@/components/loading/LoadingStates";
 import { useEventMetadataRefresh } from '@/hooks/useEventMetadataRefresh';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Shield, Sparkles, Clock, MapPin, Radio, Users, Ticket, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Shield, Sparkles, Clock, MapPin, Radio, Users, Ticket, AlertCircle, RefreshCw } from "lucide-react";
 import { apiFetch } from "@/config/api";
 
 // Date formatter utility
@@ -111,10 +112,7 @@ const ReceptionLanding = () => {
 
       <div className="max-w-6xl mx-auto px-4 lg:px-6 py-6 space-y-5">
         {loading && liveEvents.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center shadow-lg shadow-black/25 flex flex-col items-center gap-3 light:border-border light:bg-muted light:shadow-black/5">
-            <Loader2 className="w-8 h-8 text-emerald-300 animate-spin light:text-success" />
-            <p className="text-sm text-white/70 light:text-muted-foreground">Loading live events...</p>
-          </div>
+          <EventCardSkeleton />
         ) : error && liveEvents.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center shadow-lg shadow-black/25 space-y-3 light:border-border light:bg-muted light:shadow-black/5">
             <AlertCircle className="w-8 h-8 text-red-400 mx-auto light:text-destructive" />

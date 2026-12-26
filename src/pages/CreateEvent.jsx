@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/loading/LoadingStates";
 import { getLocalDateTimeInputs } from '@/lib/eventDateTime';
 import IndiaLocationFields from "@/components/IndiaLocationFields";
 import { useState, useEffect, useRef } from "react";
@@ -4006,15 +4007,7 @@ const CreateEvent = () => {
       <main className="flex-1 py-6">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pb-8">
           {isEditMode && isEditHydrating && (
-            <Card className={`${cardBase} p-8`}>
-              <div className="flex items-center gap-3 text-foreground">
-                <Loader2 className="h-5 w-5 animate-spin text-accent light:text-accent-foreground" />
-                <div>
-                  <p className="text-sm font-medium">Loading event for editing...</p>
-                  <p className="text-xs text-muted-foreground">Fetching the latest event data from the server.</p>
-                </div>
-              </div>
-            </Card>
+            <FormSkeleton />
           )}
 
           {isEditMode && editHydrationError && (
@@ -4073,7 +4066,7 @@ const CreateEvent = () => {
             {publicationLocked && <p className="text-sm">{publication.status === 'PENDING' ? 'This submission is locked while the promoter reviews it.' : 'This event was rejected and cannot be published.'}</p>}
             {publication.notes && <p className="whitespace-pre-wrap break-words text-sm">{publication.notes}</p>}
           </div>}
-          <fieldset disabled={publicationLocked || isEditHydrating} className="min-w-0 space-y-6 disabled:opacity-70">
+          <fieldset disabled={publicationLocked || isEditHydrating} hidden={isEditHydrating} className="min-w-0 space-y-6 disabled:opacity-70">
           {/* Progress Header */}
           <Card className={`${cardBase}`} style={{ boxShadow: pageTheme.glow }}>
             <CardContent className="space-y-5 p-5 sm:p-6">

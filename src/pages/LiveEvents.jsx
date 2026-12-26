@@ -1,3 +1,4 @@
+import { EventCardSkeleton } from "@/components/loading/LoadingStates";
 import AnalyticsProgressBar from "@/components/analytics/AnalyticsProgressBar";
 import { nonNegativeNumber, progressPercent } from "@/lib/progress";
 import { useEventMetadataRefresh } from '@/hooks/useEventMetadataRefresh';
@@ -14,7 +15,6 @@ import {
   Radio,
   Ticket,
   Users,
-  Loader2,
   AlertCircle,
   RefreshCw,
   Wifi,
@@ -337,12 +337,7 @@ const LiveEvents = () => {
 
   if (loading && liveEvents.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#05060c] via-[#0a0f1c] to-[#05060c] text-white flex items-center justify-center light:from-surface light:via-background light:to-surface light:text-foreground">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-12 h-12 text-red-500 animate-spin" />
-          <p className="text-white/70 light:text-muted-foreground">Loading live events...</p>
-        </div>
-      </div>
+      <EventCardSkeleton />
     );
   }
 

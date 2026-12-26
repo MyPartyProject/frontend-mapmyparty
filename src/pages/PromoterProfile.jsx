@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -159,14 +160,7 @@ const PromoterProfile = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          Loading profile...
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (error) {
@@ -228,7 +222,7 @@ const PromoterProfile = () => {
             <div className="grid gap-3 sm:grid-cols-2 xl:min-w-[480px]">
               {dashboardLoading
                 ? Array.from({ length: 4 }).map((_, index) => (
-                    <div key={index} className="rounded-2xl border border-border/60 bg-background/50 p-4 animate-pulse">
+                    <div key={index} className="rounded-2xl border border-border/60 bg-background/50 p-4 mmp-shimmer relative overflow-hidden">
                       <div className="mb-3 h-4 w-24 rounded bg-white/10 light:bg-muted" />
                       <div className="h-7 w-28 rounded bg-white/10 light:bg-muted" />
                       <div className="mt-2 h-3 w-20 rounded bg-white/10 light:bg-muted" />

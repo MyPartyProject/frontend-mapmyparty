@@ -1,3 +1,4 @@
+import { SectionSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import AnalyticsProgressBar from "@/components/analytics/AnalyticsProgressBar";
 import { EntryAgentAssignments } from '@/components/EntryAgentManagement';
 import { nonNegativeNumber, progressPercent } from "@/lib/progress";
@@ -430,12 +431,7 @@ const LiveEventPage = ({ embedded = false }) => {
   // Loading state
   if (loading) {
     return (
-      <div className={`${embedded ? "flex-1" : "min-h-screen"} flex items-center justify-center ${embedded ? "" : "bg-gradient-to-br from-[#0b1220] via-[#0b0f1a] to-[#0a0b10] light:from-background light:via-surface light:to-surface"}`}>
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-12 h-12 text-red-500 animate-spin" />
-          <p className="text-white/70 light:text-muted-foreground">Loading event data...</p>
-        </div>
-      </div>
+      <SectionSkeleton rows={5} className={embedded ? "flex-1" : "mx-auto min-h-screen max-w-6xl p-6"} />
     );
   }
 
@@ -523,9 +519,7 @@ const LiveEventPage = ({ embedded = false }) => {
 
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0f1628]/80 light:border-border light:bg-card/80">
         {offPlatformLoading ? (
-          <div className="px-4 py-12 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-white/40 light:text-muted-foreground" />
-          </div>
+          <TableSkeleton rows={3} />
         ) : offPlatformRecords.length === 0 ? (
           <div className="px-4 py-12 text-center">
             <p className="text-white/70 text-sm light:text-muted-foreground">No off-platform tickets recorded yet.</p>

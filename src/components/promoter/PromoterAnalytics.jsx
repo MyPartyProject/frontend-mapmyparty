@@ -45,7 +45,7 @@ const CHART_COLORS = [
 ];
 
 const LoadingSkeleton = ({ className = "" }) => (
-  <div className={`animate-pulse bg-muted rounded-lg ${className}`} />
+  <div className={`mmp-shimmer relative overflow-hidden bg-muted rounded-lg ${className}`} />
 );
 
 const PromoterAnalytics = () => {

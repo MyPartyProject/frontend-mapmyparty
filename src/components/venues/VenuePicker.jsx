@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { venueRequest } from "@/services/venueService";
@@ -60,10 +61,8 @@ export default function VenuePicker({ value, name, onSelect }) {
           </Button>
         ))}
       </div>
-      {isFetching && (
-        <p className="text-sm" role="status">
-          Searching…
-        </p>
+      {isFetching && !data && (
+        <TableSkeleton columns={1} rows={3} />
       )}
       {error && (
         <p className="text-sm text-destructive">

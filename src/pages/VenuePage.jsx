@@ -1,3 +1,4 @@
+import { EventDetailSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useRef, useState } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
 import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard, SnowCapEdge } from "../theme/ChristmasDecorations";
@@ -51,7 +52,7 @@ function VenueReviews({ venueId, preview }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
-  const { data, error } = useQuery({
+  const { data, error, isLoading } = useQuery({
     queryKey: ["venue-reviews", venueId, page],
     queryFn: () =>
       venueRequest(`venues/${venueId}/reviews?page=${page}&limit=5`),
@@ -95,7 +96,8 @@ function VenueReviews({ venueId, preview }) {
         </Button>
       </div>
       {error && <p role="alert">Unable to load reviews. Please retry.</p>}
-      {!data?.items.length && !error && (
+      {isLoading && <TableSkeleton rows={2} columns={1} />}
+      {!isLoading && !data?.items.length && !error && (
         <div className="theme-card rounded-2xl p-8 sm:p-10 text-center luxury-grain text-muted-foreground">
           No reviews yet. Be the first to review this venue.
         </div>
@@ -655,11 +657,7 @@ export default function VenuePage() {
     retry: false,
   });
   if (isLoading)
-    return (
-      <p className="p-10 text-center" role="status">
-        Loading venue…
-      </p>
-    );
+    return <EventDetailSkeleton />;
   if (error || !data)
     return (
       <main className="p-10 text-center">

@@ -1,3 +1,4 @@
+import { EventDetailSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import {
@@ -7,7 +8,6 @@ import {
   Calendar,
   ExternalLink,
   Clock,
-  Loader,
   MapPin,
   ShieldAlert,
   ShieldCheck,
@@ -180,11 +180,7 @@ const PromoterEventDetail = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <EventDetailSkeleton />;
   }
 
   if (notFound) {

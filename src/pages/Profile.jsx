@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -482,14 +483,7 @@ const Profile = () => {
       <div className="min-h-screen flex flex-col">
         <Header isAuthenticated userRole={role} />
         <main className="flex-1 flex items-center justify-center bg-muted/20 px-4">
-          <Card className="max-w-md w-full shadow-elegant text-center">
-            <CardContent className="py-12">
-              <div className="flex flex-col items-center gap-4">
-                <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-                <p className="text-muted-foreground">Loading profile...</p>
-              </div>
-            </CardContent>
-          </Card>
+          <ProfileSkeleton />
         </main>
         <Footer />
       </div>

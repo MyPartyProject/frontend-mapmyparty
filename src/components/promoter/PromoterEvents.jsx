@@ -1,6 +1,7 @@
+import { InlineSkeleton, EventCardSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useMemo, useEffect } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
-import { Calendar, MapPin, Search, Users, ChevronRight, AlertCircle, Loader } from "lucide-react";
+import { Calendar, MapPin, Search, Users, ChevronRight, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,7 +79,7 @@ const PromoterEvents = () => {
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input aria-label="Search events" placeholder="Search events (min 2 chars)..." value={filters.search} onChange={handleSearchChange} className="h-11 pl-9 pr-10 text-sm md:h-9 [@media(pointer:coarse)]:h-11" />
-          {isFetching && <Loader className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+          {isFetching && <span className="absolute right-3 top-1/2 -translate-y-1/2"><InlineSkeleton className="h-3 w-8" /></span>}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="min-w-0 space-y-1.5">
@@ -110,7 +111,7 @@ const PromoterEvents = () => {
       {/* Thin progress bar when fetching — visible but non-intrusive */}
       {isFetching && !loading && (
         <div className="h-0.5 w-full bg-muted overflow-hidden rounded-full">
-          <div className="h-full w-1/3 bg-primary rounded-full animate-pulse light:bg-primaryCTA" />
+          <div className="h-full w-1/3 bg-primary rounded-full mmp-shimmer relative overflow-hidden light:bg-primaryCTA" />
         </div>
       )}
 
@@ -126,12 +127,7 @@ const PromoterEvents = () => {
         </Card>
       )}
 
-      {/* Initial full-page spinner — only on first load */}
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
-      )}
+      {loading && <EventCardSkeleton count={4} className="sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-2" />}
 
       {/* Empty state — only when not loading and no results */}
       {!loading && !isFetching && events.length === 0 && (

@@ -1,3 +1,4 @@
+import { ProfileSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import {
@@ -7,7 +8,6 @@ import {
   CheckCircle,
   Clock,
   Lock,
-  Loader,
   Mail,
   Phone,
   ShieldCheck,
@@ -129,11 +129,7 @@ const PromoterUserDetail = () => {
   );
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader className="w-6 h-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (notFound) {
@@ -179,7 +175,7 @@ const PromoterUserDetail = () => {
 
       {isFetching && (
         <div className="h-0.5 w-full bg-muted overflow-hidden rounded-full">
-          <div className="h-full w-1/3 bg-primary rounded-full animate-pulse light:bg-primaryCTA" />
+          <div className="h-full w-1/3 bg-primary rounded-full mmp-shimmer relative overflow-hidden light:bg-primaryCTA" />
         </div>
       )}
 

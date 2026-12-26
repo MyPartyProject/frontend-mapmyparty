@@ -1,0 +1,51 @@
+.mmp-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 18%, hsl(var(--foreground) / 0.065) 50%, transparent 82%);
+  transform: translateX(-100%);
+  animation: mmp-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes mmp-sweep {
+  to { transform: translateX(100%); }
+}
+
+.mmp-mark {
+  animation: mmp-arrive 180ms ease-out both;
+}
+
+.mmp-mark::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.12), transparent 70%);
+}
+
+.mmp-mark img {
+  animation: mmp-breathe 1.2s 180ms ease-in-out infinite;
+}
+
+@keyframes mmp-arrive {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mmp-breathe {
+  50% { opacity: 0.84; transform: scale(0.96); }
+}
+
+@keyframes mmp-reveal {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+.mmp-reveal {
+  animation: mmp-reveal 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mmp-shimmer::after { display: none; }
+  .mmp-mark, .mmp-mark img, .mmp-reveal { animation: none; }
+}

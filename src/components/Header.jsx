@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useVenuesEnabled } from '@/hooks/useVenuesEnabled';
@@ -528,10 +529,7 @@ const Header = ({
 
         <div className="max-h-[26rem] overflow-y-auto py-1">
           {searchLoading ? (
-            <div className="flex items-center gap-2 px-4 py-5 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin text-accent light:text-accent-foreground" />
-              Searching...
-            </div>
+            <TableSkeleton rows={3} columns={1} />
           ) : searchError ? (
             <div className="px-4 py-5 text-sm text-destructive">
               {searchError}

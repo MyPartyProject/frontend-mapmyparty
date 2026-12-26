@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { CheckCircle2, Loader2, X } from "lucide-react";
@@ -101,7 +102,7 @@ export default function OrganizerVenueReservations({ resolutionOnly = false }) {
           <p className="text-xs text-muted-foreground lg:text-right pb-2">Check available seating before confirming a request.</p>
         </div>
       </div>
-      {isFetching && !data && <p className="text-sm text-muted-foreground py-6" role="status">Loading reservations...</p>}
+      {isFetching && !data && <TableSkeleton />}
       {error && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error.message}</p>}
       {data?.total === 0 && <div className="rounded-xl border border-dashed border-border bg-card/50 py-14 px-5 text-center"><ClipboardList aria-hidden="true" className="mx-auto mb-3 h-7 w-7 text-muted-foreground/60" /><h2 className="!text-sm !font-medium">No reservations found</h2><p className="mt-1 text-xs text-muted-foreground">Requests matching your date and status will appear here.</p></div>}
       <div className="space-y-3">

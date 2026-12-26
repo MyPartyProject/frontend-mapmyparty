@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -74,7 +75,7 @@ const STATUS_COLORS = {
 // ─── Skeleton Loaders ───────────────────────────────────────────────────────
 
 const CardSkeleton = () => (
-  <div className="rounded-xl bg-white/[0.04] ring-1 ring-white/[0.07] p-4 flex items-start gap-3 animate-pulse light:bg-muted light:ring-border">
+  <div className="rounded-xl bg-white/[0.04] ring-1 ring-white/[0.07] p-4 flex items-start gap-3 mmp-shimmer relative overflow-hidden light:bg-muted light:ring-border">
     <div className="mt-0.5 p-2 rounded-lg bg-white/[0.06] w-8 h-8 light:bg-muted" />
     <div className="flex-1">
       <div className="h-3 w-16 bg-white/[0.08] rounded mb-2 light:bg-muted" />
@@ -84,7 +85,7 @@ const CardSkeleton = () => (
 );
 
 const SectionSkeleton = ({ rows = 3 }) => (
-  <div className="rounded-xl bg-white/[0.03] ring-1 ring-white/[0.07] p-4 animate-pulse space-y-3 light:bg-muted light:ring-border">
+  <div className="rounded-xl bg-white/[0.03] ring-1 ring-white/[0.07] p-4 mmp-shimmer relative overflow-hidden space-y-3 light:bg-muted light:ring-border">
     <div className="h-4 w-40 bg-white/[0.08] rounded light:bg-muted" />
     {Array.from({ length: rows }).map((_, i) => (
       <div key={i} className="h-3 w-full bg-white/[0.05] rounded light:bg-muted" />
@@ -93,7 +94,7 @@ const SectionSkeleton = ({ rows = 3 }) => (
 );
 
 const ChartSkeleton = () => (
-  <div className="rounded-xl bg-white/[0.03] ring-1 ring-white/[0.07] p-4 animate-pulse light:bg-muted light:ring-border">
+  <div className="rounded-xl bg-white/[0.03] ring-1 ring-white/[0.07] p-4 mmp-shimmer relative overflow-hidden light:bg-muted light:ring-border">
     <div className="h-4 w-40 bg-white/[0.08] rounded mb-4 light:bg-muted" />
     <div className="h-48 bg-white/[0.04] rounded light:bg-muted" />
   </div>
@@ -788,9 +789,7 @@ const EventAnalyticsPage = () => {
           {/* Table */}
           <div className="rounded-xl bg-white/[0.03] ring-1 ring-white/[0.07] overflow-hidden light:bg-muted light:ring-border">
             {loadingRecords ? (
-              <div className="p-6 text-center">
-                <Loader className="w-4 h-4 animate-spin text-white/30 mx-auto light:text-muted-foreground" />
-              </div>
+              <TableSkeleton />
             ) : records.length === 0 ? (
               <div className="px-4 py-10 text-center text-sm text-white/40 light:text-muted-foreground">
                 No off-platform tickets recorded yet. Click "Add Record" to get started.

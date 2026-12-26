@@ -1,3 +1,4 @@
+import { InlineSkeleton, SectionSkeleton } from "@/components/loading/LoadingStates";
 import { MailCheck, Clock3 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
@@ -239,7 +240,7 @@ export default function VenueBooking({ venue, preview = false }) {
                   </label>
                   <label className="block text-xs">
                     Time
-                    <Popover open={timeOpen} onOpenChange={setTimeOpen}><PopoverTrigger asChild><button type="button" className={inputClass}><Clock3 className="inline mr-2" size={14} />{form.time || (isFetching && !data ? "Loading..." : "Select time")}</button></PopoverTrigger><PopoverContent className="w-72 rounded-xl p-3"><p className="text-xs text-muted-foreground mb-2">Available times (IST)</p><div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto">{data?.times.map((time) => <button type="button" key={time} aria-pressed={form.time === time} className={`rounded-lg border p-2 text-xs hover:bg-primary/10 focus-visible:ring-2 ${form.time === time ? "border-primary bg-primary/10" : "border-border"}`} onClick={() => { change("time", time); setTimeOpen(false); }}>{format(parseISO(`2000-01-01T${time}`), "h:mm a")}</button>)}</div>{isFetching && !data && <p role="status">Loading times...</p>}{data?.times.length === 0 && <p className="text-xs">No times available. Try another date.</p>}{error && <Button type="button" onClick={() => refetch()}>Retry</Button>}</PopoverContent></Popover>
+                    <Popover open={timeOpen} onOpenChange={setTimeOpen}><PopoverTrigger asChild><button type="button" className={inputClass}><Clock3 className="inline mr-2" size={14} />{form.time || (isFetching && !data ? <InlineSkeleton /> : "Select time")}</button></PopoverTrigger><PopoverContent className="w-72 rounded-xl p-3"><p className="text-xs text-muted-foreground mb-2">Available times (IST)</p><div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto">{data?.times.map((time) => <button type="button" key={time} aria-pressed={form.time === time} className={`rounded-lg border p-2 text-xs hover:bg-primary/10 focus-visible:ring-2 ${form.time === time ? "border-primary bg-primary/10" : "border-border"}`} onClick={() => { change("time", time); setTimeOpen(false); }}>{format(parseISO(`2000-01-01T${time}`), "h:mm a")}</button>)}</div>{isFetching && !data && <div role="status" aria-label="Loading times" className="grid grid-cols-3 gap-2">{[1, 2, 3, 4, 5, 6].map(slot => <span key={slot} className="mmp-shimmer relative h-11 overflow-hidden rounded-lg bg-foreground/10" />)}</div>}{data?.times.length === 0 && <p className="text-xs">No times available. Try another date.</p>}{error && <Button type="button" onClick={() => refetch()}>Retry</Button>}</PopoverContent></Popover>
                   </label>
                 </div>
                 {error && (
@@ -367,7 +368,7 @@ export function GuestVenueReservation() {
             onChange={setReservation}
           />
         ) : (
-          <p>Loading reservation…</p>
+          <SectionSkeleton />
         )}
       </div>
     </main>

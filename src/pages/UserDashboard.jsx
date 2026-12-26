@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Ticket, Calendar, MapPin, Loader2, AlertCircle, Star } from "lucide-react";
@@ -352,12 +353,7 @@ const UserDashboard = () => {
           </div>
 
           {loading ? (
-            <Card>
-              <CardContent className="p-12 text-center space-y-4">
-                <Loader2 className="w-10 h-10 mx-auto animate-spin text-primary light:text-accent-foreground" />
-                <p className="text-muted-foreground">Loading your bookings...</p>
-              </CardContent>
-            </Card>
+            <TableSkeleton />
           ) : error ? (
             <Card>
               <CardContent className="p-12 text-center space-y-4">

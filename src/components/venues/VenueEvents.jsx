@@ -1,3 +1,4 @@
+import { EventCardSkeleton } from "@/components/loading/LoadingStates";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import EventCard from "@/components/EventCard";
@@ -25,10 +26,11 @@ function EventGroup({ title, events, organizerSlug }) {
 }
 
 export default function VenueEvents({ venue }) {
-  const { data, error, refetch } = useQuery({
+  const { data, error, refetch, isLoading } = useQuery({
     queryKey: ["venue-events", venue.id],
     queryFn: () => venueRequest(`public/venues/${venue.id}/events`),
   });
+  if (isLoading) return <EventCardSkeleton count={3} />;
   if (!error && !data?.atVenue.length && !data?.otherEvents.length) return null;
   return (
     <section id="venue-events" aria-labelledby="venue-events-title" className="space-y-6">

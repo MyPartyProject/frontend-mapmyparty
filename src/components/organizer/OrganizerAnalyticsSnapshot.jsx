@@ -1,4 +1,5 @@
-import { BarChart3, CalendarDays, IndianRupee, RefreshCw } from "lucide-react";
+import { ChartSkeleton, InlineSkeleton } from "@/components/loading/LoadingStates";
+import { BarChart3, CalendarDays, IndianRupee } from "lucide-react";
 
 const toTitleCase = (value) => {
   if (!value) return "-";
@@ -58,24 +59,23 @@ const OrganizerAnalyticsSnapshot = ({ analytics, loading, error, compact = false
           <p className="text-xs uppercase tracking-[0.18em] text-gray-400 light:text-muted-foreground">Analytics</p>
           <h4 className="text-base font-semibold">Monthly Snapshot</h4>
           <p className="text-[11px] text-gray-500 mt-1 light:text-muted-foreground">
-            {toTitleCase(period?.type || "month")} | {formatDateTime(period?.start)} to {formatDateTime(period?.end)}
+            {loading ? <InlineSkeleton className="h-3 w-40" /> : (
+              <>{toTitleCase(period?.type || "month")} | {formatDateTime(period?.start)} to {formatDateTime(period?.end)}</>
+            )}
           </p>
         </div>
         <BarChart3 className="w-5 h-5 text-gray-300 light:text-muted-foreground" />
       </div>
 
       {loading ? (
-        <div className="mt-6 text-center py-8 text-gray-400 light:text-muted-foreground">
-          <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2" />
-          <p className="text-xs">Loading analytics snapshot...</p>
-        </div>
+        <ChartSkeleton compact={compact} />
       ) : error ? (
         <div className="mt-6 rounded-lg border border-gray-800 bg-gray-950 p-4 light:border-border light:bg-surface">
           <p className="text-xs text-gray-400 light:text-muted-foreground">Unable to load analytics</p>
           <p className="text-sm text-white mt-1 light:text-foreground">{error}</p>
         </div>
       ) : (
-        <div className={`organizer-snapshot-grid mt-4 ${compact ? "is-compact" : ""}`}>
+        <div className={`mmp-reveal organizer-snapshot-grid mt-4 ${compact ? "is-compact" : ""}`}>
           <div className="min-w-0 space-y-3">
           <div className="organizer-snapshot-counts grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-gray-800 bg-gray-950 p-3 light:border-border light:bg-surface">

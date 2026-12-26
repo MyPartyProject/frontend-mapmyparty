@@ -1,5 +1,6 @@
+import { EventCardSkeleton } from "@/components/loading/LoadingStates";
 import { useState } from "react";
-import { Search, Loader2, Calendar, MapPin, Users, Filter } from "lucide-react";
+import { Search, Calendar, MapPin, Users, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -144,10 +145,7 @@ const MagazineMasonryTemplate = ({
         <section className="py-12">
           <div className="container">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-20">
-                <Loader2 className="w-12 h-12 animate-spin text-primary mb-4 light:text-accent-foreground" />
-                <p className="text-muted-foreground">Loading events...</p>
-              </div>
+              <EventCardSkeleton />
             ) : (
               <>
                 {error && (

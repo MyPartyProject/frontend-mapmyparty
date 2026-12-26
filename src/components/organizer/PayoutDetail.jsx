@@ -1,3 +1,4 @@
+import { SectionSkeleton } from "@/components/loading/LoadingStates";
 import React, { useState, useEffect } from "react";
 import { apiFetch, downloadFile } from "@/config/api";
 import { Badge } from "@/components/ui/badge";
@@ -86,11 +87,7 @@ const PayoutDetail = ({ payoutId, onBack }) => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader className="w-6 h-6 animate-spin text-white/60 light:text-muted-foreground" />
-      </div>
-    );
+    return <SectionSkeleton rows={5} />;
   }
 
   if (!data) {

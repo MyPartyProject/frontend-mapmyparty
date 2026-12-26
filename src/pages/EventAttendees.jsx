@@ -1,3 +1,4 @@
+import { DashboardSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch, downloadFile } from "@/config/api";
@@ -120,6 +121,7 @@ const EventAttendees = () => {
       </div>
 
       {/* Stats */}
+      {loading && !stats && <DashboardSkeleton count={4} />}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 light:bg-muted light:border-border">
@@ -160,9 +162,7 @@ const EventAttendees = () => {
       {/* Table */}
       <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden light:bg-muted light:border-border">
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader className="w-6 h-6 animate-spin text-white/60 light:text-muted-foreground" />
-          </div>
+          <TableSkeleton columns={5} />
         ) : !data?.attendees?.length ? (
           <div className="flex flex-col items-center justify-center py-20 text-white/40 light:text-muted-foreground">
             <Users className="w-12 h-12 mb-3 opacity-50" />

@@ -1,7 +1,8 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Loader2, Clock, Mail, Ticket } from "lucide-react";
+import { Calendar, MapPin, Clock, Mail, Ticket } from "lucide-react";
 import EventGallery from "@/components/event-detail/EventGallery";
 import EventSchedule from "@/components/event-detail/EventSchedule";
 import TicketSection from "@/components/event-detail/TicketSection";
@@ -72,10 +73,7 @@ const ModernSplitTemplate = ({
                     disabled={!hasPurchasableTickets && !bookingTicketsLoading}
                   >
                     {bookingTicketsLoading && !hasPurchasableTickets ? (
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Loading...
-                      </span>
+                      <InlineSkeleton />
                     ) : (
                       <>
                         <Ticket className="w-5 h-5 mr-2" />

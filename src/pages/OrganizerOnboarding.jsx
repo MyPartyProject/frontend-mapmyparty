@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/loading/LoadingStates";
 import { bankVerificationMessage } from "@/utils/bankInput";
 import { useBankInput } from "@/hooks/useBankInput";
 import IndiaLocationFields from "@/components/IndiaLocationFields";
@@ -426,14 +427,7 @@ const OrganizerOnboarding = () => {
   const selectedLogoPreview = logoPreview || profileForm.logo;
 
   if (loadingStatus) {
-    return (
-      <div className="min-h-screen bg-[#040712] flex items-center justify-center text-white light:bg-background light:text-foreground">
-        <div className="flex items-center gap-3">
-          <Loader2 className="w-5 h-5 animate-spin text-red-400 light:text-destructive" />
-          <span className="text-sm text-white/80 light:text-muted-foreground">Preparing organizer onboarding...</span>
-        </div>
-      </div>
-    );
+    return <FormSkeleton className="mx-auto min-h-screen max-w-4xl px-4 py-12" />;
   }
 
   return (

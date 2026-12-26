@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { Button } from '@/components/ui/button';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,7 +23,7 @@ export function Pager({ page, total, onChange }) {
   return <div className="flex items-center justify-between gap-3 text-sm pt-3"><span>{total} results · Page {page} of {Math.max(1, Math.ceil(total / 20))}</span><div className="flex gap-2"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Previous</Button><Button size="sm" variant="outline" disabled={page * 20 >= total} onClick={() => onChange(page + 1)}>Next</Button></div></div>;
 }
 export function QueryState({ query }) {
-  if (query.isPending) return <div role="status" className="space-y-3 py-3"><span className="sr-only">Loading</span>{[1, 2, 3].map(n => <div key={n} className="h-16 animate-pulse rounded bg-muted" />)}</div>;
+  if (query.isPending) return <TableSkeleton rows={3} />;
   if (query.isError) return <div role="alert" className="py-3 text-sm">{query.error.message}<Button className="ml-2" variant="outline" size="sm" onClick={() => query.refetch()}>Retry</Button></div>;
   return null;
 }

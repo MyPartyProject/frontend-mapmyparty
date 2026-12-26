@@ -1,3 +1,4 @@
+import { DashboardSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -5,7 +6,6 @@ import {
   Ticket,
   IndianRupee,
   Sparkles,
-  RefreshCw,
 } from "lucide-react";
 import { useOrganizerEvents } from "@/hooks/useOrganizerEvents";
 import { useOrganizerAnalytics } from "@/hooks/useOrganizerAnalytics";
@@ -14,7 +14,7 @@ import OrganizerAnalyticsSnapshot from "@/components/organizer/OrganizerAnalytic
 import ThemeToggle from "@/components/ThemeToggle";
 
 const OrganizerDashboardHome = ({ user, handleLogout, setActiveTab, activeTab }) => {
-  const { statistics } = useOrganizerEvents();
+  const { statistics, loading: eventsLoading } = useOrganizerEvents();
   const { analytics, loading: analyticsLoading, error: analyticsError } = useOrganizerAnalytics("month");
   const { bookings: recentBookings, loading: bookingsLoading } = useRecentBookings(5);
 
@@ -109,42 +109,46 @@ const OrganizerDashboardHome = ({ user, handleLogout, setActiveTab, activeTab })
           </div>
         </header>
 
-        <section aria-label="Key performance metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {kpis.map((item) => (
-            <div
-              key={item.label}
-              className="organizer-metric min-w-0 bg-card border border-border rounded-[14px] p-4 flex flex-col gap-2 transition-colors hover:border-primary/40"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  {item.label}
-                </p>
-                <div className="organizer-metric-icon shrink-0 p-1.5 rounded-full bg-primary/15 border border-primary/20">
-                  <item.icon className="w-3.5 h-3.5" />
+        {!analytics && (analyticsLoading || eventsLoading) ? (
+          <DashboardSkeleton />
+        ) : (
+          <section aria-label="Key performance metrics" className="mmp-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {kpis.map((item) => (
+              <div
+                key={item.label}
+                className="organizer-metric min-w-0 bg-card border border-border rounded-[14px] p-4 flex flex-col gap-2 transition-colors hover:border-primary/40"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    {item.label}
+                  </p>
+                  <div className="organizer-metric-icon shrink-0 p-1.5 rounded-full bg-primary/15 border border-primary/20">
+                    <item.icon className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+
+                <div className="min-w-0 flex items-center">
+                  <p
+                    className="max-w-full break-words [overflow-wrap:anywhere] text-2xl leading-tight font-bold tracking-tight tabular-nums"
+                    title={item.value}
+                  >
+                    {item.value}
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[11.5px] leading-relaxed text-muted-foreground" title={item.hint}>
+                    {item.hint}
+                  </p>
                 </div>
               </div>
-
-              <div className="min-w-0 flex items-center">
-                <p
-                  className="max-w-full break-words [overflow-wrap:anywhere] text-2xl leading-tight font-bold tracking-tight tabular-nums"
-                  title={item.value}
-                >
-                  {item.value}
-                </p>
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[11.5px] leading-relaxed text-muted-foreground" title={item.hint}>
-                  {item.hint}
-                </p>
-              </div>
-            </div>
-          ))}
-        </section>
+            ))}
+          </section>
+        )}
 
         <OrganizerAnalyticsSnapshot
           analytics={analytics}
-          loading={analyticsLoading}
+          loading={analyticsLoading && !analytics}
           error={analyticsError}
         />
 
@@ -162,10 +166,7 @@ const OrganizerDashboardHome = ({ user, handleLogout, setActiveTab, activeTab })
             </button>
           </div>
           {bookingsLoading ? (
-            <div className="px-5 py-12 text-center text-muted-foreground">
-              <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-              <p className="text-sm">Loading bookings...</p>
-            </div>
+            <TableSkeleton />
           ) : recentBookings.length === 0 ? (
             <div className="px-5 py-12 text-center text-muted-foreground">
               <Ticket className="w-10 h-10 mx-auto mb-3 opacity-50" />

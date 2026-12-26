@@ -1,3 +1,4 @@
+import { EventDetailSkeleton } from "@/components/loading/LoadingStates";
 import {
   useParams,
   useNavigate,
@@ -1094,14 +1095,7 @@ const EventDetailNew = () => {
   };
 
   if (loading) {
-    return (
-      <div className="event-detail-theme min-h-screen bg-gradient-to-br from-[#000000] via-[#0a0a0a] to-[#050510] flex items-center justify-center light:from-background light:via-background light:to-background">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#D60024] border-t-transparent rounded-full animate-spin mx-auto mb-4 light:border-primary"></div>
-          <p className="text-white light:text-foreground">Loading event details...</p>
-        </div>
-      </div>
-    );
+    return <EventDetailSkeleton />;
   }
 
   if (!event) {

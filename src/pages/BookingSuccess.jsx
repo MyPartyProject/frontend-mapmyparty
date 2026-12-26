@@ -1,3 +1,4 @@
+import { CheckoutSkeleton } from "@/components/loading/LoadingStates";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import {
   Calendar,
   Clock,
   Download,
-  Loader2,
   MapPin,
   Ticket,
 } from "lucide-react";
@@ -136,14 +136,7 @@ const BookingSuccess = () => {
   const bookingIdLabel = booking?.id ? booking.id.slice(0, 8).toUpperCase() : "BOOKING";
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-[#050510] light:via-surface light:to-background light:text-foreground flex items-center justify-center text-white">
-        <div className="text-center">
-          <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-red-600" />
-          <p className="text-sm text-gray-400 light:text-muted-foreground">Loading booking details...</p>
-        </div>
-      </div>
-    );
+    return <CheckoutSkeleton confirmation />;
   }
 
   if (error || !booking || !event) {

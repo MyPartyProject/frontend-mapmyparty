@@ -1,3 +1,4 @@
+import { InlineSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { useCallback, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import {
@@ -5,7 +6,6 @@ import {
   Calendar,
   ChevronRight,
   Lock,
-  Loader,
   Mail,
   Phone,
   Search,
@@ -89,13 +89,13 @@ const PromoterUsers = () => {
           className="pl-9"
         />
         {isFetching && (
-          <Loader className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />
+          <span className="absolute right-3 top-1/2 -translate-y-1/2"><InlineSkeleton className="h-3 w-8" /></span>
         )}
       </div>
 
       {isFetching && !loading && (
         <div className="h-0.5 w-full bg-muted overflow-hidden rounded-full">
-          <div className="h-full w-1/3 bg-primary rounded-full animate-pulse light:bg-primaryCTA" />
+          <div className="h-full w-1/3 bg-primary rounded-full mmp-shimmer relative overflow-hidden light:bg-primaryCTA" />
         </div>
       )}
 
@@ -112,9 +112,7 @@ const PromoterUsers = () => {
       )}
 
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+        <TableSkeleton />
       )}
 
       {!loading && !isFetching && users.length === 0 && (

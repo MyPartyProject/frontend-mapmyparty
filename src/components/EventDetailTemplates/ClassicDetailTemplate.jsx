@@ -1,6 +1,7 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, MapPin, Loader2 } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import EventDescription from "@/components/event-detail/EventDescription";
 import EventOverview from "@/components/event-detail/EventOverview";
 import EventGallery from "@/components/event-detail/EventGallery";
@@ -76,10 +77,7 @@ const ClassicDetailTemplate = ({
                     disabled={!hasPurchasableTickets && !bookingTicketsLoading}
                   >
                     {bookingTicketsLoading && !hasPurchasableTickets ? (
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Loading Tickets...
-                      </span>
+                      <InlineSkeleton />
                     ) : (
                       "Book Tickets"
                     )}

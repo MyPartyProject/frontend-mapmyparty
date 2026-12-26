@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { progressPercent } from "@/lib/progress";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -257,7 +258,7 @@ const FoodBeverages = () => {
 
         <div className="mt-4">
           {loadingEvents ? (
-            <p className="text-sm text-white/60 light:text-muted-foreground">Loading events...</p>
+            <TableSkeleton rows={3} columns={1} />
           ) : publishedEvents.length === 0 ? (
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-white/60 light:border-border light:bg-surface light:text-muted-foreground">
               No published events yet. Publish an event to manage add-ons.
@@ -317,7 +318,7 @@ const FoodBeverages = () => {
                   </div>
 
                   {loadingAddOns ? (
-                    <p className="text-sm text-white/60 light:text-muted-foreground">Loading items...</p>
+                    <TableSkeleton rows={3} columns={2} />
                   ) : addOns.length === 0 ? (
                     <div className="rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-white/60 light:border-border light:bg-surface light:text-muted-foreground">
                       No add-ons yet. Add your first item.

@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/loading/LoadingStates";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -134,9 +135,7 @@ const PromoterBilling = () => {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
+        <TableSkeleton />
       ) : (
         <div className="space-y-4">
           {items.length === 0 ? (

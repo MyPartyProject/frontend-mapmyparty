@@ -1,3 +1,4 @@
+import { InlineSkeleton } from "@/components/loading/LoadingStates";
 import { Button } from "@/components/ui/button";
 import EventSettlementSummary from '@/components/organizer/EventSettlementSummary';
 import { nonNegativeNumber, progressPercent } from '@/lib/progress';
@@ -12,7 +13,6 @@ import {
   BarChart3,
   MapPin,
   PieChart as PieChartIcon,
-  Loader2,
   RefreshCw,
   AlertTriangle,
   Coins,
@@ -653,7 +653,7 @@ const AudienceAnalytics = () => {
                   </span>
                 </div>
               </div>
-              {loading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
+              {loading && <InlineSkeleton className="h-5 w-24" />}
             </div>
             <p className="text-xs text-muted-foreground mb-3">Revenue / bookings trend over time</p>
             <div className="space-y-3 overflow-y-auto pr-1 flex-1">
@@ -885,7 +885,7 @@ const AudienceAnalytics = () => {
                   );
                 })}
               </select>
-              {eventLoading && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+              {eventLoading && <InlineSkeleton />}
             </div>
           </div>
           {eventError && (
