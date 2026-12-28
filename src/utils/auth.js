@@ -153,21 +153,25 @@ export async function fetchSession(forceRefresh = false) {
   }
 
   if (!sessionPromise) {
-    sessionPromise = fetchSessionInternal(forceRefresh)
+    const request = fetchSessionInternal(forceRefresh)
       .then((session) => {
+        // A newer login or logout supersedes any earlier /me request.
+        if (sessionPromise !== request) return sessionPromise || cachedSession || UNAUTHENTICATED_SESSION;
         cachedSession = session;
         sessionCacheTime = Date.now();
         syncSessionStorage(session);
         return session;
       })
       .catch((error) => {
+        if (sessionPromise !== request) return sessionPromise || cachedSession || UNAUTHENTICATED_SESSION;
         cachedSession = null;
         sessionCacheTime = 0;
         throw error;
       })
       .finally(() => {
-        sessionPromise = null;
+        if (sessionPromise === request) sessionPromise = null;
       });
+    sessionPromise = request;
   }
 
   return sessionPromise;
@@ -198,14 +202,16 @@ export function getCachedSession() {
 }
 
 export function clearSessionData() {
-  clearSessionStorageHints();
-  for (const key of Object.keys(sessionStorage)) {
-    if (key.startsWith("attendeeOtp:") || key.startsWith("pendingPaymentAttempt")) sessionStorage.removeItem(key);
-  }
-  sessionStorage.removeItem("pendingBooking");
-  sessionStorage.removeItem("postAuthRedirect");
-  localStorage.removeItem("userProfile");
   resetSessionCache();
+  try {
+    clearSessionStorageHints();
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith("attendeeOtp:") || key.startsWith("pendingPaymentAttempt")) sessionStorage.removeItem(key);
+    }
+    sessionStorage.removeItem("pendingBooking");
+    sessionStorage.removeItem("postAuthRedirect");
+  } catch { /* Storage may be blocked. */ }
+  try { localStorage.removeItem("userProfile"); } catch { /* Storage may be blocked. */ }
 }
 
 export function resetSessionCache() {

@@ -1317,7 +1317,7 @@ const LandingPage = () => {
                   in as an attendee and enjoy the city's best experiences.
                 </p>
                 <div className="flex flex-col justify-center gap-4 sm:flex-row">
-                  <Link to="/auth">
+                  <Link to="/auth?type=organizer">
                     <Button
                       size="lg"
                       variant="accent"

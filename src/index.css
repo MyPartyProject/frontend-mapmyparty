@@ -1246,6 +1246,52 @@ button.profile-initials-trigger:focus-visible { width: 88px; }
   button.profile-initials-trigger, .profile-trigger-initials, .profile-trigger-label { transition: none; }
 }
 
+.attendee-auth-modal {
+  --auth-offset: 24px;
+  --card: 274 31% 10%;
+  --background: 275 31% 6%;
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 100%;
+  --accent: 275 20% 18%;
+  --accent-foreground: 0 0% 100%;
+}
+
+.attendee-auth-modal button,
+.attendee-auth-modal [role="alert"] {
+  color: #fff;
+}
+
+@media (min-width: 640px) {
+  .attendee-auth-modal {
+    --auth-offset: 8px;
+  }
+}
+
+/* Distinct names let Radix wait for the exit animation before unmounting. */
+@keyframes attendee-auth-in {
+  from { opacity: 0; translate: 0 var(--auth-offset, 0px); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes attendee-auth-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 var(--auth-offset, 0px); }
+}
+
+:is(.attendee-auth-modal, .attendee-auth-backdrop)[data-state="open"] {
+  animation: attendee-auth-in 260ms ease-in-out both;
+}
+
+:is(.attendee-auth-modal, .attendee-auth-backdrop)[data-state="closed"] {
+  animation: attendee-auth-out 260ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.attendee-auth-modal, .attendee-auth-backdrop)[data-state] {
+    animation: none;
+  }
+}
+
 /* CTA-only treatment: brand tokens also serve charts and selection controls. */
 html .cta-primary:not(.cta-preserve):not(.bg-destructive) {
   background-color: #EC4899 !important;

@@ -1,51 +1,52 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
-import { isStrongPassword, PASSWORD_REQUIREMENTS_TEXT } from '../src/utils/passwordRules.js';
-import { normalizeTenDigitPhoneNumber } from '../src/utils/phone.js';
+// Keep the original command for existing CI jobs. No browser or backend needed.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { attendeeDestination, isAttendeeSession, safeReturn } from "../src/utils/attendeeAuth.js";
 
-const source = await readFile(new URL('../src/pages/EventDetailNew.jsx', import.meta.url), 'utf8');
-const handlers = source.slice(source.indexOf('  const handleInlineSignup ='), source.indexOf('  const handleGoogleLogin ='));
-function setup({ sendFails = false, authenticated = true } = {}) {
-  const state = { signupForm: { name: ' Test User ', email: ' test@example.com ', phone: '9876543210', password: 'Test@12345' }, signupOtpEmail: '', authModalOpen: true, billingModalOpen: false, loginForm: {}, authMode: 'signup' };
-  const requests = [];
-  const context = { ...state, isStrongPassword, PASSWORD_REQUIREMENTS_TEXT, normalizeTenDigitPhoneNumber,
-    toast: { error() {}, success() {} }, resetSessionCache() {},
-    fetchSession: async () => ({ isAuthenticated: authenticated, user: { id: 'user' } }),
-    syncAuthSession: async () => {},
-    apiFetch: async (endpoint, options) => { requests.push({ endpoint, body: JSON.parse(options.body) }); if (sendFails) throw Error('Send failed'); },
-  };
-  for (const key of ['signupForm','signupOtpEmail','authModalOpen','billingModalOpen','loginForm','authMode','authLoading','isSessionAuthed','sessionUser']) {
-    context['set' + key[0].toUpperCase() + key.slice(1)] = value => { state[key] = typeof value === 'function' ? value(state[key]) : value; context[key] = state[key]; };
-  }
-  vm.createContext(context);
-  vm.runInContext(handlers + '\nthis.submit = handleInlineSignup; this.close = handleSignupOtpClose; this.success = handleSignupOtpSuccess;', context);
-  return { state, requests, context };
+globalThis.window = { location: { origin: "https://attendee.test" } };
+const storage = new Map();
+globalThis.sessionStorage = {
+  getItem: key => storage.get(key) ?? null,
+  removeItem: key => storage.delete(key),
+};
+
+const user = { id: "buyer", sessionScope: "ATTENDEE", role: "USER", roles: ["USER"] };
+assert.ok(isAttendeeSession({ isAuthenticated: true, user }));
+for (const patch of [{ sessionScope: null }, { id: "" }, { role: "ADMIN" }, { roles: ["USER", "ORGANIZER"] }]) {
+  assert.ok(!isAttendeeSession({ isAuthenticated: true, user: { ...user, ...patch } }));
 }
-for (const authenticated of [true, false]) {
-  const { state, requests, context } = setup({ authenticated });
-  await context.submit({ preventDefault() {} });
-  assert.equal(requests[0].endpoint, 'auth/send-signup-otp');
-  assert.equal(requests[0].body.email, 'test@example.com');
-  assert.equal(requests[0].body.role, 'USER');
-  assert.equal(state.billingModalOpen, false);
-  assert.equal(state.signupOtpEmail, 'test@example.com');
-  await context.success();
-  assert.equal(state.billingModalOpen, authenticated);
-  assert.equal(state.signupForm.password, '');
-  if (!authenticated) { assert.equal(state.authMode, 'login'); assert.equal(state.authModalOpen, true); }
+assert.ok(!isAttendeeSession({ isAuthenticated: false, user }));
+for (const url of ["https://other.test", "//other.test", "/\\other.test", "/..//other.test", "javascript:void(0)"]) {
+  assert.equal(safeReturn(url), "");
 }
-const failed = setup({ sendFails: true });
-await failed.context.submit({ preventDefault() {} });
-assert.equal(failed.state.signupOtpEmail, '');
-assert.equal(failed.state.authModalOpen, true);
-const cancelled = setup();
-await cancelled.context.submit({ preventDefault() {} });
-cancelled.context.close();
-assert.equal(cancelled.state.authMode, 'signup');
-assert.equal(cancelled.state.billingModalOpen, false);
-for (const patch of [{ password: 'weak' }, { phone: '123' }, { name: ' ' }]) {
-  const check = setup(); Object.assign(check.state.signupForm, patch);
-  await check.context.submit({ preventDefault() {} }); assert.equal(check.requests.length, 0);
+storage.set("postAuthRedirect", "/venues/music#reviews");
+assert.equal(attendeeDestination(), "/venues/music#reviews");
+assert.equal(attendeeDestination(), "/dashboard");
+const returnUrl = "/events/demo/music?source=link";
+for (const pending of [
+  { timestamp: Date.now() - 1800001, returnUrl },
+  { timestamp: Date.now() + 60000, returnUrl },
+  { timestamp: Date.now(), returnUrl: "/admin" },
+]) {
+  storage.set("pendingBooking", JSON.stringify(pending));
+  assert.equal(attendeeDestination("/profile"), "/profile");
+  assert.ok(!storage.has("pendingBooking"));
 }
-console.log('PASS inline signup OTP request, validation, cancellation, verified continuation and session recovery');
+storage.set("pendingBooking", JSON.stringify({ timestamp: Date.now(), returnUrl }));
+assert.equal(attendeeDestination(), returnUrl + "&resumeBooking=true");
+assert.ok(storage.has("pendingBooking"));
+delete globalThis.sessionStorage;
+assert.equal(attendeeDestination(), "/dashboard");
+
+const source = file => readFile(new URL("../src/" + file, import.meta.url), "utf8");
+const event = await source("pages/EventDetailNew.jsx");
+const auth = await source("pages/Auth.jsx");
+const modal = await source("components/AttendeeAuthModal.jsx");
+assert.match(await source("App.jsx"), /<AttendeeAuthModal \/>/);
+assert.match(event, /attendeeAuth: \{ ticketQuantities:/);
+assert.match(auth, /attendeeAuth:/);
+assert.doesNotMatch(auth, /<AttendeeAuth /);
+assert.match(modal, /<AttendeeAuth\s/);
+assert.doesNotMatch(auth + event, /VITE_ATTENDEE_PASSWORDLESS|handleInlineSignup/);
+assert.doesNotMatch(event + await source("components/AttendeeAuth.jsx"), /type="password"|auth\/(login|signup)/);
+console.log("PASS attendee sessions, booking recovery, safe redirects and shared sign-in");

@@ -1,4 +1,8 @@
-export const passwordless = import.meta.env.VITE_ATTENDEE_PASSWORDLESS_AUTH_ENABLED === "true";
+export function isAttendeeSession(session) {
+  const user = session?.user;
+  return session?.isAuthenticated && user?.id && user.sessionScope === "ATTENDEE" &&
+    user.role === "USER" && user.roles?.length === 1 && user.roles[0] === "USER";
+}
 
 export function safeReturn(path) {
   if (typeof path !== "string" || !path.startsWith("/") || /^\/[/\\]/.test(path)) return "";
@@ -9,6 +13,15 @@ export function safeReturn(path) {
   } catch {
     return "";
   }
+}
+
+export function attendeeDestination(redirect = "") {
+  let saved = "";
+  try {
+    saved = sessionStorage.getItem("postAuthRedirect");
+    sessionStorage.removeItem("postAuthRedirect");
+  } catch { /* An unavailable storage area should not block a verified session. */ }
+  return pendingBookingUrl() || safeReturn(redirect) || safeReturn(saved) || "/dashboard";
 }
 
 export function pendingBookingUrl() {
@@ -23,6 +36,6 @@ export function pendingBookingUrl() {
       }
     }
   } catch { /* Discard incomplete navigation state. */ }
-  sessionStorage.removeItem("pendingBooking");
+  try { sessionStorage.removeItem("pendingBooking"); } catch { /* Storage may be unavailable. */ }
   return "";
 }

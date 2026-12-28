@@ -44,11 +44,14 @@ export function AuthProvider({ children }) {
 
     if (channelRef.current) {
       channelRef.current.postMessage(payload);
+      return;
     }
 
     // Storage event fallback for browsers without BroadcastChannel support.
-    localStorage.setItem(AUTH_STORAGE_EVENT_KEY, JSON.stringify(payload));
-    localStorage.removeItem(AUTH_STORAGE_EVENT_KEY);
+    try {
+      localStorage.setItem(AUTH_STORAGE_EVENT_KEY, JSON.stringify(payload));
+      localStorage.removeItem(AUTH_STORAGE_EVENT_KEY);
+    } catch { /* The browser may block storage. Local sign-in still works. */ }
   }, []);
 
   const syncSession = useCallback(async (forceRefresh = true) => {

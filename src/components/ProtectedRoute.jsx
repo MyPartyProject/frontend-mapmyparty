@@ -11,7 +11,7 @@ import OrganizerAccessGate from "@/components/organizer/OrganizerAccessGate";
 const ProtectedRoute = ({ children, requiredRole = null, skipOrganizerOnboarding = false }) => {
   const location = useLocation();
   const { isAuthenticated, user, loading } = useAuth();
-  const redirectTarget = `${location.pathname}${location.search}`;
+  const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const [onboardingStatus, setOnboardingStatus] = useState(null);
 

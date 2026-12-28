@@ -1,13 +1,12 @@
-import AttendeeAuth from "@/components/AttendeeAuth";
-import { passwordless, pendingBookingUrl } from "@/utils/attendeeAuth";
+import { pendingBookingUrl } from "@/utils/attendeeAuth";
 import { EventDetailSkeleton } from "@/components/loading/LoadingStates";
 import {
   useParams,
+  useLocation,
   useNavigate,
-  useSearchParams,
   Link,
 } from "react-router-dom";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
 import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard, SnowCapEdge } from "../theme/ChristmasDecorations";
 import DefaultEventTerms from "@/components/event-detail/DefaultEventTerms";
@@ -22,9 +21,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   ChevronLeft,
   ChevronDown,
@@ -54,30 +50,18 @@ import {
   User,
   BookOpen,
   Medal,
-  Loader2,
   ShieldCheck,
   AlertTriangle,
   Megaphone,
 } from "lucide-react";
 import { toast } from "sonner";
-import { apiFetch, buildUrl } from "@/config/api";
+import { apiFetch } from "@/config/api";
 import usePublicEventDetail from "@/hooks/usePublicEventDetail";
 import { shareEventInvite } from "@/utils/eventShare";
 import { formatEventTime as formatTime } from "@/lib/eventDateTime";
-import {
-  fetchSession,
-  resetSessionCache,
-  isAuthenticated as isAuthedSync,
-} from "@/utils/auth";
-import OTPVerificationModal from "@/components/OTPVerificationModal";
-import { isStrongPassword, PASSWORD_REQUIREMENTS_TEXT } from "@/utils/passwordRules";
+import { fetchSession } from "@/utils/auth";
 import BillingDetailsModal from "@/components/BillingDetailsModal";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  PHONE_INPUT_PROPS,
-  normalizeTenDigitPhoneNumber,
-  sanitizeTenDigitPhoneInput,
-} from "@/utils/phone";
 import logoSvg from "@/assets/MMP logo.svg";
 // import PromoterDashboardHeader from "@/components/PromoterDashboardHeader";
 
@@ -200,9 +184,8 @@ const getGalleryMosaicTile = (index, count) => {
 const EventDetailNew = () => {
   const { organizerSlug, eventSlug, eventId } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname, search, hash, state: routeState } = useLocation();
   const {
-    isAuthenticated: contextIsAuthenticated,
     user: contextUser,
     loading: contextAuthLoading,
     login: syncAuthSession,
@@ -267,21 +250,9 @@ const EventDetailNew = () => {
   const [isLiked, setIsLiked] = useState(false);
   const [ticketQuantities, setTicketQuantities] = useState({});
 
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [signupOtpEmail, setSignupOtpEmail] = useState("");
   const [billingModalOpen, setBillingModalOpen] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const bookingIdempotencyKeyRef = useRef(null);
-  const [authMode, setAuthMode] = useState("login");
-  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
-  const [signupForm, setSignupForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-  });
-  const [isSessionAuthed, setIsSessionAuthed] = useState(isAuthedSync());
   const [sessionUser, setSessionUser] = useState(null);
   const [advisoryModalOpen, setAdvisoryModalOpen] = useState(false);
   const [tcOpen, setTcOpen] = useState(false);
@@ -301,18 +272,15 @@ const EventDetailNew = () => {
     [event?.gallery],
   );
 
+  // A different account in another tab must never inherit the open billing form.
   useEffect(() => {
-    if (contextIsAuthenticated) {
-      setIsSessionAuthed(true);
-      setSessionUser(contextUser || null);
-      return;
-    }
-
-    if (!contextAuthLoading && !isAuthedSync()) {
-      setIsSessionAuthed(false);
+    if (billingModalOpen && !contextAuthLoading && sessionUser?.id !== contextUser?.id) {
+      setBillingModalOpen(false);
       setSessionUser(null);
+      bookingIdempotencyKeyRef.current = null;
+      toast.error("Your session changed. Please review your booking.");
     }
-  }, [contextAuthLoading, contextIsAuthenticated, contextUser]);
+  }, [billingModalOpen, contextAuthLoading, contextUser?.id, sessionUser?.id]);
 
   const selectedImageIndex = useMemo(
     () => galleryImages.findIndex((image) => image === selectedImage),
@@ -680,51 +648,54 @@ const EventDetailNew = () => {
     };
   }, [galleryImages.length]);
 
-  // Resume booking after Google OAuth redirect
+  const openBilling = useCallback(async (selection) => {
+    try {
+      const session = await fetchSession();
+      if (!session?.isAuthenticated) {
+        navigate({ pathname, search, hash }, {
+          state: { attendeeAuth: { ticketQuantities: selection } },
+        });
+        return;
+      }
+      if (session.user.id !== contextUser?.id) await syncAuthSession(session);
+      setSessionUser(session.user);
+      setBillingModalOpen(true);
+    } catch {
+      toast.error("Unable to verify your session. Please try again.");
+    }
+  }, [contextUser?.id, navigate, syncAuthSession, pathname, search, hash]);
+
+  // Restore and revalidate the selection after email or Google sign-in.
   useEffect(() => {
     if (isPreviewMode) return;
-    if (loading || sectionsLoading.tickets || !event?.tickets || searchParams.get("resumeBooking") !== "true") return;
+    if (loading || sectionsLoading.tickets || !event?.tickets) return;
+    let selection = routeState?.resumeTickets;
+    const params = new URLSearchParams(search);
+    if (!selection && params.get("resumeBooking") === "true") {
+      const destination = pendingBookingUrl();
+      if (!destination || new URL(destination, window.location.origin).pathname !== pathname) return;
+      selection = JSON.parse(sessionStorage.getItem("pendingBooking"))?.ticketQuantities;
+      sessionStorage.removeItem("pendingBooking");
+    }
+    if (!selection) return;
+    params.delete("resumeBooking");
+    navigate({ pathname, search: params.toString(), hash }, { replace: true });
 
-    const destination = pendingBookingUrl();
-    if (!destination || new URL(destination, location.origin).pathname !== location.pathname) return;
-    const pendingRaw = sessionStorage.getItem("pendingBooking");
-    sessionStorage.removeItem("pendingBooking");
-
-    // Clean URL
-    searchParams.delete("resumeBooking");
-    setSearchParams(searchParams, { replace: true });
-
-    if (!pendingRaw) return;
-    try {
-      const pending = JSON.parse(pendingRaw);
-      if (pending.ticketQuantities) {
-        const restored = {};
-        for (const [id, quantity] of Object.entries(pending.ticketQuantities)) {
-          const ticket = event.tickets.find(item => item.id === id);
-          if (Number.isInteger(quantity) && quantity > 0 && ticket && isTicketBookable(ticket)) {
-            restored[id] = Math.min(quantity, getTicketCap(ticket));
-          }
-        }
-        setTicketQuantities(restored);
-        if (!Object.values(restored).some(Boolean) ||
-            Object.entries(pending.ticketQuantities).some(([id, qty]) => qty && restored[id] !== qty)) {
-          toast.error("Ticket availability changed. Please review your selection.");
-          return;
-        }
+    const restored = {};
+    for (const [id, quantity] of Object.entries(selection)) {
+      const ticket = event.tickets.find(item => item.id === id);
+      if (Number.isInteger(quantity) && quantity > 0 && ticket && isTicketBookable(ticket)) {
+        restored[id] = Math.min(quantity, getTicketCap(ticket));
       }
-    } catch {
+    }
+    setTicketQuantities(restored);
+    if (!Object.values(restored).some(Boolean) ||
+        Object.entries(selection).some(([id, qty]) => qty && restored[id] !== qty)) {
+      toast.error("Ticket availability changed. Please review your selection.");
       return;
     }
-
-    // Wait for session, then open billing modal
-    const resumeAfterLoad = async () => {
-      const ok = await ensureSession();
-      if (ok) {
-        setBillingModalOpen(true);
-      }
-    };
-    resumeAfterLoad();
-  }, [isPreviewMode, searchParams, event, loading, sectionsLoading.tickets]);
+    void openBilling(restored);
+  }, [isPreviewMode, routeState, pathname, search, hash, navigate, event, loading, sectionsLoading.tickets, openBilling]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -827,32 +798,6 @@ const EventDetailNew = () => {
   const isBookingUnavailable =
     event?.bookingAvailable === false || isPreviewMode || isSalesClosed || (hasTickets && !hasBookableTickets);
 
-  const ensureSession = async (forceRefresh = false) => {
-    setAuthLoading(true);
-    try {
-      const session = await fetchSession(forceRefresh);
-      if (session?.isAuthenticated) {
-        setIsSessionAuthed(true);
-        setSessionUser(session.user || null);
-        await syncAuthSession(session);
-        return true;
-      }
-
-      setIsSessionAuthed(false);
-      setSessionUser(null);
-    } catch (err) {
-      console.warn("Auth check failed, using cached flag", err);
-      if (contextIsAuthenticated || isAuthedSync()) {
-        setIsSessionAuthed(true);
-        setSessionUser(contextUser || null);
-        return true;
-      }
-    } finally {
-      setAuthLoading(false);
-    }
-    return false;
-  };
-
   const handleBookNow = async () => {
     if (isBookingUnavailable) {
       toast.info(
@@ -868,14 +813,7 @@ const EventDetailNew = () => {
       return;
     }
 
-    const hasSession = await ensureSession(!(isSessionAuthed || contextIsAuthenticated));
-    if (!hasSession) {
-      setAuthModalOpen(true);
-      return;
-    }
-
-    // Show billing modal to collect address details
-    setBillingModalOpen(true);
+    await openBilling(ticketQuantities);
   };
 
   const handleBillingSubmit = async (billingData) => {
@@ -901,7 +839,7 @@ const EventDetailNew = () => {
     }
 
     const payload = {
-      eventId: event.id || event.eventId || id,
+      eventId: event.id || event.eventId || eventId,
       tickets: selectedTickets.map((t) => ({
         ticketId: t.id,
         quantity: t.quantity,
@@ -981,121 +919,6 @@ const EventDetailNew = () => {
       );
       setBookingLoading(false);
     }
-  };
-
-  const handleInlineLogin = async (e) => {
-    e.preventDefault();
-    const { email, password } = loginForm;
-    if (!email || !password) {
-      toast.error("Please enter email and password");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      await apiFetch("auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password, role: "USER" }),
-      });
-
-      resetSessionCache();
-      const session = await fetchSession(true);
-
-      if (!session?.isAuthenticated) {
-        throw new Error("Login succeeded but session validation failed");
-      }
-
-      setIsSessionAuthed(true);
-      setSessionUser(session.user);
-      await syncAuthSession(session);
-      setAuthModalOpen(false);
-      setBillingModalOpen(true);
-    } catch (err) {
-      toast.error(err?.message || "Login failed");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleInlineSignup = async (e) => {
-    e.preventDefault();
-    const name = signupForm.name.trim();
-    const email = signupForm.email.trim();
-    const { phone, password } = signupForm;
-    if (!name || !email || !phone || !password) {
-      toast.error("Please fill all fields");
-      return;
-    }
-    const phoneDigits = normalizeTenDigitPhoneNumber(phone);
-    if (!phoneDigits) {
-      toast.error("Please enter a valid phone number");
-      return;
-    }
-    if (!isStrongPassword(password)) {
-      toast.error(PASSWORD_REQUIREMENTS_TEXT);
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      await apiFetch("auth/send-signup-otp", {
-        method: "POST",
-        body: JSON.stringify({ name, email, phone: phoneDigits, password, role: "USER" }),
-      });
-      setSignupOtpEmail(email);
-      setAuthModalOpen(false);
-      toast.success("Verification code sent to your email!");
-    } catch (err) {
-      toast.error(err?.message || "Failed to send verification code");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSignupOtpClose = () => {
-    setSignupOtpEmail("");
-    setAuthMode("signup");
-    setAuthModalOpen(true);
-  };
-
-  const handleSignupOtpSuccess = async () => {
-    const verifiedEmail = signupOtpEmail;
-    setSignupOtpEmail("");
-    setSignupForm((current) => ({ ...current, password: "" }));
-    setAuthLoading(true);
-    try {
-      resetSessionCache();
-      const session = await fetchSession(true);
-      if (!session?.isAuthenticated) {
-        throw new Error("Session validation failed");
-      }
-      await syncAuthSession(session);
-      setIsSessionAuthed(true);
-      setSessionUser(session.user);
-      setBillingModalOpen(true);
-    } catch {
-      setLoginForm((current) => ({ ...current, email: verifiedEmail }));
-      setAuthMode("login");
-      setAuthModalOpen(true);
-      toast.error("Your email is verified. Please log in to continue your booking.");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = () => {
-    if (isPreviewMode) return;
-
-    // Save pending booking state before navigating away
-    sessionStorage.setItem(
-      "pendingBooking",
-      JSON.stringify({
-        returnUrl: window.location.pathname + window.location.search,
-        ticketQuantities,
-        timestamp: Date.now(),
-      }),
-    );
-    const redirect = encodeURIComponent(window.location.href);
-    const googleAuthUrl = buildUrl(passwordless ? "/api/auth/google?intent=attendee" : `/api/auth/google?redirect=${redirect}`);
-    window.location.href = googleAuthUrl;
   };
 
   const handleShare = async () => {
@@ -2433,6 +2256,7 @@ const EventDetailNew = () => {
                           </div>
                           <div className="flex items-center gap-2">
                             <button
+                              aria-label={`Remove ${ticket.name} ticket`}
                               onClick={() =>
                                 handleQuantityChange(ticket.id, -1)
                               }
@@ -2450,6 +2274,7 @@ const EventDetailNew = () => {
                               {qty}
                             </span>
                             <button
+                              aria-label={`Add ${ticket.name} ticket`}
                               onClick={() => handleQuantityChange(ticket.id, 1)}
                               disabled={
                                 isPreviewMode ||
@@ -2618,204 +2443,17 @@ const EventDetailNew = () => {
         </div>
       )}
 
-      {/* Auth Modal */}
-      <Dialog open={authModalOpen} onOpenChange={setAuthModalOpen}>
-        <DialogContent className="border-gray-800 bg-gray-900 text-white max-w-2xl light:border-border light:bg-surface light:text-foreground">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-green-600" />
-              Sign in to book instantly
-            </DialogTitle>
-            <DialogDescription className="text-white light:text-foreground">
-              Secure checkout with email or Google. We'll auto-apply your
-              details to the ticket.
-            </DialogDescription>
-          </DialogHeader>
-
-          {passwordless ? (
-            <AttendeeAuth inline onGoogle={handleGoogleLogin} onSuccess={session => {
-              setSessionUser(session.user);
-              setIsSessionAuthed(true);
-              setAuthModalOpen(false);
-              setBillingModalOpen(true);
-            }} />
-          ) : <Tabs value={authMode} onValueChange={setAuthMode} className="mt-2">
-            <TabsList className="grid grid-cols-2 bg-gray-800 light:bg-surface">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="login" className="mt-4 space-y-4">
-              <form className="space-y-4" onSubmit={handleInlineLogin}>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-email">Email</Label>
-                  <Input
-                    id="inline-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={loginForm.email}
-                    onChange={(e) =>
-                      setLoginForm({ ...loginForm, email: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-password">Password</Label>
-                  <Input
-                    id="inline-password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={loginForm.password}
-                    onChange={(e) =>
-                      setLoginForm({ ...loginForm, password: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="flex justify-end">
-                  <Link
-                    to={`/auth?type=user&forgot=true${loginForm.email.trim() ? `&email=${encodeURIComponent(loginForm.email.trim())}` : ""}`}
-                    className="text-xs text-red-400 hover:text-red-300 light:text-destructive light:hover:text-destructive"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <Button
-                  type="submit"
-                  className="w-full py-5"
-                  disabled={authLoading}
-                >
-                  {authLoading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Signing you in...
-                    </span>
-                  ) : (
-                    "Login & Book"
-                  )}
-                </Button>
-              </form>
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-gray-700 light:border-border" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-gray-900 px-2 text-white light:bg-surface light:text-foreground">
-                    or continue with
-                  </span>
-                </div>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-gray-700 text-white bg-gray-800 hover:bg-gray-700 light:border-border light:text-foreground light:bg-surface"
-                onClick={handleGoogleLogin}
-              >
-                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
-                  <path
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    fill="#4285F4"
-                  />
-                  <path
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    fill="#34A853"
-                  />
-                  <path
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                    fill="#FBBC05"
-                  />
-                  <path
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                    fill="#EA4335"
-                  />
-                </svg>
-                Sign in with Google
-              </Button>
-            </TabsContent>
-
-            <TabsContent value="signup" className="mt-4 space-y-4">
-              <form className="space-y-4" onSubmit={handleInlineSignup}>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-name">Full Name</Label>
-                  <Input
-                    id="inline-name"
-                    placeholder="Your name"
-                    value={signupForm.name}
-                    onChange={(e) =>
-                      setSignupForm({ ...signupForm, name: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-signup-email">Email</Label>
-                  <Input
-                    id="inline-signup-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={signupForm.email}
-                    onChange={(e) =>
-                      setSignupForm({ ...signupForm, email: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-signup-phone">Phone</Label>
-                  <Input
-                    id="inline-signup-phone"
-                    {...PHONE_INPUT_PROPS}
-                    placeholder="10 digits"
-                    value={signupForm.phone}
-                    onChange={(e) =>
-                      setSignupForm({ ...signupForm, phone: sanitizeTenDigitPhoneInput(e.target.value) })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="inline-signup-password">Password</Label>
-                  <Input
-                    id="inline-signup-password"
-                    type="password"
-                    placeholder="Create a password"
-                    value={signupForm.password}
-                    onChange={(e) =>
-                      setSignupForm({ ...signupForm, password: e.target.value })
-                    }
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  className="w-full py-5"
-                  disabled={authLoading}
-                >
-                  {authLoading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Sending verification code...
-                    </span>
-                  ) : (
-                    "Sign Up & Book"
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>}
-        </DialogContent>
-      </Dialog>
-
-      <OTPVerificationModal
-        isOpen={Boolean(signupOtpEmail)}
-        email={signupOtpEmail}
-        onClose={handleSignupOtpClose}
-        onVerificationSuccess={handleSignupOtpSuccess}
-      />
-
       {/* Billing Details Modal */}
-      <BillingDetailsModal
-        isOpen={billingModalOpen}
-        onClose={() => setBillingModalOpen(false)}
-        onSubmit={handleBillingSubmit}
-        isLoading={bookingLoading}
-        user={sessionUser}
-      />
+      {billingModalOpen && sessionUser?.id && sessionUser.id === contextUser?.id && (
+        <BillingDetailsModal
+          key={sessionUser.id}
+          isOpen
+          onClose={() => setBillingModalOpen(false)}
+          onSubmit={handleBillingSubmit}
+          isLoading={bookingLoading}
+          user={sessionUser}
+        />
+      )}
     </div>
     </ChristmasDecorations>
   );

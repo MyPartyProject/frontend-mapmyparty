@@ -203,7 +203,7 @@ export default function AttendeeProfile() {
         </div>
       </section>
 
-      <form key={profile.updatedAt} onSubmit={saveDetails} className="space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground">
+      <form key={profile.id + ":" + profile.updatedAt} onSubmit={saveDetails} className="space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground">
         <h2 className="text-lg font-semibold">Contact and billing details</h2>
         <p className="text-sm text-muted-foreground">Save details for faster checkout. Your sign-in email stays the same.</p>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -211,6 +211,7 @@ export default function AttendeeProfile() {
             <label className="text-sm" key={key}>{label}
               <Input name={key} className="mt-1" defaultValue={profile[key] || ""}
                 minLength={key === "name" ? 2 : undefined}
+                maxLength={key === "name" ? 120 : key === "phone" ? 10 : key === "pincode" ? 6 : undefined}
                 inputMode={["phone","pincode"].includes(key) ? "numeric" : "text"}
                 pattern={key === "phone" ? "[0-9]{10}" : key === "pincode" ? "[1-9][0-9]{5}" : undefined} />
             </label>)}

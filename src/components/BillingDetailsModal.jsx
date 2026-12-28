@@ -1,5 +1,5 @@
 import IndiaLocationFields from "@/components/IndiaLocationFields";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,32 +19,16 @@ import {
 } from "@/utils/phone";
 
 const BillingDetailsModal = ({ isOpen, onClose, onSubmit, isLoading, user }) => {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-    state: "",
-    pincode: "",
-  });
-
-  // Pre-fill user data when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setFormData({
-        fullName: user?.name || "",
-        email: user?.email || "",
-        phone: sanitizeTenDigitPhoneInput(user?.phone || ""),
-        addressLine1: user?.addressLine1 || "",
-        addressLine2: user?.addressLine2 || "",
-        city: user?.city || "",
-        state: user?.state || "",
-        pincode: user?.pincode || "",
-      });
-    }
-  }, [isOpen, user]);
+  const [formData, setFormData] = useState(() => ({
+    fullName: user?.name || "",
+    email: user?.email || "",
+    phone: sanitizeTenDigitPhoneInput(user?.phone || ""),
+    addressLine1: user?.addressLine1 || "",
+    addressLine2: user?.addressLine2 || "",
+    city: user?.city || "",
+    state: user?.state || "",
+    pincode: user?.pincode || "",
+  }));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -59,8 +43,8 @@ const BillingDetailsModal = ({ isOpen, onClose, onSubmit, isLoading, user }) => 
     e.preventDefault();
 
     // Validate required fields
-    if (!formData.fullName.trim()) {
-      toast.error("Please enter your full name");
+    if (formData.fullName.trim().length < 2) {
+      toast.error("Please enter at least two characters for your full name");
       return;
     }
     if (!formData.email.trim()) {
@@ -102,7 +86,7 @@ const BillingDetailsModal = ({ isOpen, onClose, onSubmit, isLoading, user }) => 
     }
 
     onSubmit({
-      ...formData,
+      ...Object.fromEntries(Object.entries(formData).map(([key, value]) => [key, value.trim()])),
       phone: phoneDigits,
     });
   };
@@ -132,6 +116,9 @@ const BillingDetailsModal = ({ isOpen, onClose, onSubmit, isLoading, user }) => 
                 <Input
                   id="fullName"
                   name="fullName"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={120}
                   value={formData.fullName}
                   onChange={handleChange}
                   placeholder="John Doe"
@@ -147,6 +134,7 @@ const BillingDetailsModal = ({ isOpen, onClose, onSubmit, isLoading, user }) => 
                 <Input
                   id="email"
                   name="email"
+                  autoComplete="email"
                   type="email"
                   value={formData.email}
                   onChange={handleChange}

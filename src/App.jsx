@@ -64,15 +64,15 @@ import TermsConditions from "./pages/TermsConditions";
 import CookiePolicy from "./pages/CookiePolicy";
 import RefundPolicy from "./pages/RefundPolicy";
 import Footer from "./components/Footer";
-import { passwordless } from "@/utils/attendeeAuth";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import AttendeeAuthModal from "./components/AttendeeAuthModal";
 import OrganizerOnboarding from "./pages/OrganizerOnboarding";
 import PromoterSupport from "./pages/PromoterSupport";
 import IntroLoader from "./components/IntroLoader/IntroLoader";
 
 function AccountProfile() {
   const { user } = useAuth();
-  if (user?.sessionScope === "ATTENDEE" || (passwordless && user?.role === "USER")) {
+  if (user?.sessionScope === "ATTENDEE" || user?.role === "USER") {
     return <Navigate to="/dashboard/profile" replace />;
   }
   return <Profile />;
@@ -366,6 +366,7 @@ const App = () => {
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+              <AttendeeAuthModal />
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>

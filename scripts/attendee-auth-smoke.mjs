@@ -56,7 +56,7 @@ try {
     };
     if (path.endsWith("/music/tickets")) payload = [{ id: "ticket", name: "General", price: 500, totalQty: 10 }];
     if (path.endsWith("/auth/me") && signedIn) payload = { user, role: "USER", roles: ["USER"] };
-    if (path.endsWith("/attendee/send-otp")) payload = { resendAfterSeconds: 60 };
+    if (path.endsWith("/attendee/send-otp")) payload = { resendAfterSeconds: 60, expiresInSeconds: 600 };
     if (path.endsWith("/attendee/verify-otp") && request.method === "POST") {
       signedIn = true;
       payload = { user, isNewUser: true };
@@ -73,30 +73,62 @@ try {
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await visit("/auth?type=user&mode=signup");
-  await until('!!document.querySelector("input[type=email]")');
+  const emailSelector = ".attendee-auth-modal input[type=email]";
+  await until('location.pathname === "/" && !!document.querySelector(".attendee-auth-modal input[type=email]")');
+  await until('Math.abs(document.querySelector(".attendee-auth-modal").getBoundingClientRect().bottom - innerHeight) < 2');
   assert.equal(await evaluate('document.querySelectorAll("input[type=password]").length'), 0);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await evaluate('document.querySelector("input[type=email]").focus()');
+  await evaluate(`document.querySelector("${emailSelector}").focus()`);
   await send("Input.insertText", { text: "Test@example.com" });
-  await evaluate('document.querySelector("input[type=email]").form.requestSubmit()');
+  await evaluate(`document.querySelector("${emailSelector}").form.requestSubmit()`);
   await until('!!document.querySelector("input[autocomplete=one-time-code]")');
+  await evaluate('history.back()');
+  await until('location.pathname === "/" && !document.querySelector(".attendee-auth-modal")');
+  await evaluate('history.forward()');
+  await until('!!document.querySelector(".attendee-auth-modal input[autocomplete=one-time-code]")');
   await evaluate('document.querySelector("input[autocomplete=one-time-code]").focus()');
   await send("Input.insertText", { text: "123456" });
   await until('location.pathname === "/dashboard"');
   assert.deepEqual(writes.filter(x => x.path.includes("/attendee/")).map(x => x.body),
     [{email: "test@example.com"}, {email: "test@example.com", otp: "123456"}]);
   await evaluate('sessionStorage.setItem("pendingBooking", JSON.stringify({ timestamp: Date.now(), ticketQuantities: {ticket:2}, returnUrl: "/events/demo/music?source=link" }))');
-  await visit("/auth/google/callback?success=true");
+  await visit("/auth/google/callback?success=true&intent=attendee");
   await until('!!document.querySelector("#fullName")');
   assert.equal(await evaluate('location.pathname + location.search'), '/events/demo/music?source=link');
   assert.equal(await evaluate('document.querySelector("#email").value'), 'test@example.com');
   assert.equal(await evaluate('document.querySelector("#phone").value'), '');
   assert.equal(await evaluate('document.querySelector("#fullName").value'), '');
   signedIn = false;
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  for (const path of ["/auth", "/auth?type=user&forgot=true", "/auth?mode=login"]) {
+    await visit(path);
+    await until('location.pathname === "/" && !!document.querySelector(".attendee-auth-modal input[type=email]")');
+    assert.equal(await evaluate('document.querySelectorAll("input[type=password]").length'), 0);
+    assert.ok(await evaluate('document.body.innerText.includes("Continue with Google")'));
+    await evaluate('document.querySelector(".attendee-auth-modal .modal-close-button").click()');
+    await until('!document.querySelector(".attendee-auth-modal")');
+  }
+  await visit("/events/demo/music");
+  await until('!!document.querySelector(\'[aria-label="Add General ticket"]\')');
+  await evaluate('document.querySelector(\'[aria-label="Add General ticket"]\').click()');
+  await until('[...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Book Now" && !b.disabled)');
+  await evaluate('[...document.querySelectorAll("button")].filter(b => b.textContent.trim() === "Book Now" && !b.disabled).at(-1).click()');
+  await until('!!document.querySelector("[role=dialog] input[type=email]")');
+  assert.equal(await evaluate('document.querySelectorAll("input[type=password]").length'), 0);
+  await evaluate('document.querySelector("[role=dialog] input[type=email]").focus()');
+  await send("Input.insertText", { text: "test@example.com" });
+  await evaluate('document.querySelector("[role=dialog] input[type=email]").form.requestSubmit()');
+  await until('!!document.querySelector("input[autocomplete=one-time-code]")');
+  await evaluate('document.querySelector("input[autocomplete=one-time-code]").focus()');
+  await send("Input.insertText", { text: "123456" });
+  await until('document.querySelector("#email")?.value === "test@example.com" && !!document.querySelector("#fullName")');
+  signedIn = false;
   await visit("/auth?type=organizer");
   await until('!!document.querySelector("input[type=password]")');
+  await visit("/auth?type=organizer&mode=signup");
+  await until('!!document.querySelector("#signup-phone") && !!document.querySelector("#signup-password")');
   assert.deepEqual(errors, []);
-  console.log("PASS mobile attendee OTP, Google booking recovery and organizer login");
+  console.log("PASS desktop and mobile attendee OTP, inline billing, Google booking recovery and organizer access");
 } finally {
   chrome.stdio[3].end();
   chrome.kill();

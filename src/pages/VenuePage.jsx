@@ -2,7 +2,7 @@ import { EventDetailSkeleton, TableSkeleton } from "@/components/loading/Loading
 import { useEffect, useRef, useState } from "react";
 import SeasonalEffect from "../theme/SeasonalEffect";
 import { ChristmasDecorations, GiftBoxButton, SantaHatWrapper, SnowCapCard, SnowCapEdge } from "../theme/ChristmasDecorations";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Expand,
@@ -46,6 +46,7 @@ const photoLayouts = [
 function VenueReviews({ venueId, preview }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const client = useQueryClient();
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
@@ -58,6 +59,12 @@ function VenueReviews({ venueId, preview }) {
       venueRequest(`venues/${venueId}/reviews?page=${page}&limit=5`),
     enabled: !preview,
   });
+  useEffect(() => {
+    if (preview || !user || location.hash !== "#write-review") return;
+    setOpen(true);
+    navigate(location.pathname + location.search + "#reviews-section", { replace: true });
+  }, [location, navigate, preview, user]);
+
   const write = async (remove = false) => {
     setBusy(true);
     try {
@@ -90,7 +97,13 @@ function VenueReviews({ venueId, preview }) {
           variant="outline"
           className="rounded-full"
           disabled={preview}
-          onClick={() => (user ? setOpen(true) : navigate("/auth?type=user&redirect=" + encodeURIComponent(window.location.pathname + "#reviews-section")))}
+          onClick={() => {
+            if (user) return setOpen(true);
+            const pageUrl = location.pathname + location.search;
+            navigate(pageUrl + location.hash, {
+              state: { ...location.state, attendeeAuth: { redirect: pageUrl + "#write-review" } },
+            });
+          }}
         >
           Write a review
         </Button>

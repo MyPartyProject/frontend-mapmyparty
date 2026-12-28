@@ -1,4 +1,4 @@
-import { pendingBookingUrl, safeReturn } from "@/utils/attendeeAuth";
+import { attendeeDestination, isAttendeeSession } from "@/utils/attendeeAuth";
 import { MMPLogoLoader } from "@/components/loading/LoadingStates";
 import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -33,25 +33,17 @@ const GoogleCallback = () => {
         resetSessionCache();
         const session = await fetchSession(true);
 
-        if (!session?.isAuthenticated) {
+        const attendee = isAttendeeSession(session);
+        if (!session?.isAuthenticated || (searchParams.get("intent") === "attendee" && !attendee)) {
           toast.error("Authentication failed: session not found");
           navigate("/auth", { replace: true });
           return;
         }
 
         // Populate auth context
-        contextLogin(session);
+        await contextLogin(session);
 
-        // Check for pending booking from event page
-        const postAuthRedirect = pendingBookingUrl() || safeReturn(sessionStorage.getItem("postAuthRedirect"));
-        if (postAuthRedirect) {
-          sessionStorage.removeItem("postAuthRedirect");
-          toast.success("Google authentication successful!");
-          navigate(postAuthRedirect, { replace: true });
-          return;
-        }
-
-        const redirectPath = getDashboardPathForRole(session.user?.role || "USER");
+        const redirectPath = attendee ? attendeeDestination() : getDashboardPathForRole(session.user?.role || "USER");
 
         toast.success("Google authentication successful!");
         navigate(redirectPath, { replace: true });

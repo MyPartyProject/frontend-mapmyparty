@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,12 +23,15 @@ const ResetPassword = () => {
   const [searchParams] = useSearchParams();
   const token = (searchParams.get("token") || "").trim();
   const userType = normalizeUserType(searchParams.get("type"));
-  const loginPath = userType === 'social_media_agent' ? '/team/login' : '/auth';
+  const loginPath = userType === "social_media_agent" ? "/team/login"
+    : userType === "organizer" ? "/auth?type=organizer" : "/auth";
   const [form, setForm] = useState({ password: "", confirmPassword: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
+
+  if (!token && loginPath === "/auth") return <Navigate to="/auth" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();

@@ -1891,7 +1891,7 @@ const CreateEvent = () => {
         // If authentication error, redirect to login
         if (errorMessage.includes("Authentication") || errorMessage.includes("Unauthorized")) {
           setTimeout(() => {
-            navigate("/auth");
+            navigate("/auth?type=organizer");
           }, 2000);
         }
         return;
@@ -1977,7 +1977,7 @@ const CreateEvent = () => {
         // If authentication error, redirect to login
         if (errorMessage.includes("Authentication") || errorMessage.includes("Unauthorized")) {
           setTimeout(() => {
-            navigate("/auth");
+            navigate("/auth?type=organizer");
           }, 2000);
         }
         return;
@@ -2220,7 +2220,7 @@ const CreateEvent = () => {
         // If authentication error, redirect to login
         if (errorMessage.includes("Authentication") || errorMessage.includes("Unauthorized")) {
           setTimeout(() => {
-            navigate("/auth");
+            navigate("/auth?type=organizer");
           }, 2000);
         }
         return;
@@ -2430,7 +2430,7 @@ const CreateEvent = () => {
         // If authentication error, redirect to login
         if (errorMessage.includes("Authentication") || errorMessage.includes("Unauthorized")) {
           setTimeout(() => {
-            navigate("/auth");
+            navigate("/auth?type=organizer");
           }, 2000);
         }
       } finally {
@@ -3530,7 +3530,7 @@ const CreateEvent = () => {
       // If authentication error, redirect to login
       if (errorMessage.includes("Authentication") || errorMessage.includes("Unauthorized")) {
         setTimeout(() => {
-          navigate("/auth");
+          navigate("/auth?type=organizer");
         }, 2000);
       }
     } finally {
