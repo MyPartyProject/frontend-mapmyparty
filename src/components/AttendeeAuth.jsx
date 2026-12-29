@@ -14,6 +14,16 @@ import { isAttendeeSession } from "@/utils/attendeeAuth";
 const emailPattern = /^[a-z\d!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z\d!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z\d](?:[a-z\d-]*[a-z\d])?$/i;
 
 const key = "attendeeOtp:auth";
+const completeCode = /^[0-9]{6}$/;
+
+function validateCodePaste(event) {
+  const pasted = event.clipboardData.getData("text/plain");
+  const { value, selectionStart, selectionEnd } = event.currentTarget;
+  if (/[^0-9]/.test(pasted) || value.length - (selectionEnd - selectionStart) + pasted.length > 6) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
 
 function clearChallenge() {
   try { sessionStorage.removeItem(key); } catch { /* Optional reload recovery. */ }
@@ -40,7 +50,7 @@ export default function AttendeeAuth({ onSuccess, onGoogle, initialEmail = "", b
   const mounted = useRef(false);
   const otpInput = useRef(null);
   const hasValidEmail = emailPattern.test(email.trim());
-  const canSubmit = !busy && (sent ? code.length === 6 : hasValidEmail && seconds === 0);
+  const canSubmit = !busy && (sent ? completeCode.test(code) : hasValidEmail && seconds === 0);
 
   useEffect(() => {
     mounted.current = true;
@@ -66,7 +76,7 @@ export default function AttendeeAuth({ onSuccess, onGoogle, initialEmail = "", b
   }, [seconds]);
 
   async function submit(otp, resend = false) {
-    if (pending.current || (otp && otp.length !== 6)) return;
+    if (pending.current || (otp && !completeCode.test(otp))) return;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -112,13 +122,13 @@ export default function AttendeeAuth({ onSuccess, onGoogle, initialEmail = "", b
   }
 
   return (
-    <div className="space-y-3 text-foreground">
-      <div className="space-y-1 text-center">
-        <DialogTitle className="px-8 text-balance text-xl font-bold">
+    <div className={sent ? "min-w-0 space-y-5 text-foreground" : "space-y-3 text-foreground"}>
+      <div className={sent ? "space-y-2 text-left" : "space-y-1 text-center"}>
+        <DialogTitle className={sent ? "pr-8 text-lg font-semibold leading-6 tracking-tight" : "px-8 text-balance text-xl font-bold"}>
           {sent ? "Check your email" : heading}
         </DialogTitle>
-        <DialogDescription className={sent ? "break-words text-sm" : "sr-only"}>
-          {sent ? <>Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.</> :
+        <DialogDescription className={sent ? "text-sm leading-5 text-white/70" : "sr-only"}>
+          {sent ? <>Enter the six-digit code we sent to <span className="block font-medium text-white [overflow-wrap:anywhere]">{email}</span></> :
             "Continue with Google or get a code by email."}
         </DialogDescription>
       </div>
@@ -133,20 +143,27 @@ export default function AttendeeAuth({ onSuccess, onGoogle, initialEmail = "", b
           <hr className="flex-1"/>or<hr className="flex-1"/>
         </div>
       </>}
-      <form className="space-y-3" onSubmit={event => {
+      <form className={sent ? "space-y-4" : "space-y-3"} onSubmit={event => {
         event.preventDefault();
         if (canSubmit) submit(sent ? code : "");
       }}>
         {sent ? (
-          <InputOTP ref={otpInput} maxLength={6} value={code} disabled={busy} autoFocus
-            aria-label="Six-digit email code" inputMode="numeric" autoComplete="one-time-code"
-            pattern="[0-9]*" onChange={value => { setCode(value); if (value) setError(""); }} onComplete={value => submit(value)}
-            containerClassName="justify-center">
-            <InputOTPGroup className="gap-1 sm:gap-2">
-              {Array.from({ length: 6 }, (_, i) =>
-                <InputOTPSlot key={i} index={i} className="rounded-lg border h-11 w-[min(11vw,2.75rem)] text-xl"/>)}
-            </InputOTPGroup>
-          </InputOTP>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-xs">
+              <label htmlFor="attendee-email-code" className="font-medium">Verification code</label>
+              <span className="text-white/60">Expires in 10 minutes</span>
+            </div>
+            <InputOTP id="attendee-email-code" ref={otpInput} maxLength={6} value={code} disabled={busy} autoFocus pushPasswordManagerStrategy="none"
+              aria-label="Six-digit email code" inputMode="numeric" autoComplete="one-time-code"
+              pattern="^[0-9]{0,6}$" onPasteCapture={validateCodePaste}
+              onChange={value => { setCode(value); if (value) setError(""); }}
+              containerClassName="w-full">
+              <InputOTPGroup className="grid w-full grid-cols-6 gap-1.5 sm:gap-2">
+                {Array.from({ length: 6 }, (_, i) =>
+                  <InputOTPSlot key={i} index={i} className="h-11 w-full rounded-lg border border-white/20 bg-white/[0.04] text-base font-medium tabular-nums first:rounded-lg last:rounded-lg ring-pink-400"/>)}
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
         ) : (
           <label className="block text-sm font-medium">Email address
             <Input type="email" required autoComplete="email" placeholder="you@example.com"
@@ -165,11 +182,11 @@ export default function AttendeeAuth({ onSuccess, onGoogle, initialEmail = "", b
           {busy && <Loader2 className="h-4 w-4 animate-spin"/>}
         </Button>
       </form>
-      {sent ? <div className="text-center">
-        <Button variant="ghost" disabled={busy || seconds > 0} onClick={() => submit("", true)}>
+      {sent ? <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <Button variant="link" className="h-9 px-0 text-xs tabular-nums" disabled={busy || seconds > 0} onClick={() => submit("", true)}>
           {seconds ? "Resend in " + seconds + "s" : "Resend code"}
         </Button>
-        <Button variant="link" disabled={busy} onClick={() => {
+        <Button variant="link" className="h-9 px-0 text-xs" disabled={busy} onClick={() => {
           clearChallenge();
           setChallenge(null); setCode(""); setError(""); setSeconds(0);
         }}>Use a different email</Button>

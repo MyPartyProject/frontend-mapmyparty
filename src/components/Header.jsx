@@ -1,12 +1,11 @@
-import { TableSkeleton } from "@/components/loading/LoadingStates";
+import ProfileMenuContent, { AccountIdentity } from "@/components/ProfileMenuContent";
+import { formatEventDate } from "@/lib/eventDateTime";
 import { getInitials } from "@/utils/userInitials";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useVenuesEnabled } from '@/hooks/useVenuesEnabled';
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -21,6 +20,9 @@ import {
   Search,
   Loader2,
   LayoutDashboard,
+  ArrowRight,
+  ArrowUpRight,
+  Mic2,
 } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -69,17 +71,17 @@ const getResultTitle = (item, fallback = "Untitled") =>
 
 const getResultMeta = (item, type) => {
   if (type === "event") {
-    return [item?.subCategory || item?.category, item?.organizer?.name]
+    return [formatEventDate(item?.startDate), item?.venues?.[0]?.city || item?.subCategory || item?.category || item?.organizer?.name]
       .filter(Boolean)
-      .join(" | ") || "Event";
+      .join(" · ");
   }
 
   if (type === "artist") {
-    return item?.eventTitle ? `Artist | ${item.eventTitle}` : "Artist";
+    return item?.eventTitle;
   }
 
   const location = [item?.city, item?.state].filter(Boolean).join(", ");
-  return [location, item?.eventTitle].filter(Boolean).join(" | ") || "Venue";
+  return [location, item?.eventTitle].filter(Boolean).join(" · ");
 };
 
 const getLinkedEventPath = (item, fallbackPath) => {
@@ -101,34 +103,40 @@ const HeaderSearchSection = ({ title, type, icon: Icon, items, onSelect }) => {
   if (!items.length) return null;
 
   return (
-    <div className="py-2">
-      <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-        {title}
-      </p>
-      <div className="space-y-1 px-1.5">
-        {items.map((item, index) => (
+    <section aria-label={title}>
+      <h3 className="px-2 pb-1 text-xs font-semibold text-muted-foreground">{title}</h3>
+      {items.map((item, index) => {
+        const image = type === "event" && (item.bannerImage || item.flyerImage);
+        const meta = getResultMeta(item, type);
+        return (
           <button
             key={`${type}-${item.id || item.eventId || item.name || item.title || "result"}-${index}`}
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onSelect(item)}
-            className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-muted/55 focus:bg-muted/55 focus:outline-none"
+            className="group/result flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.08] focus-visible:outline-none"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-muted/40 text-muted-foreground">
+            <span aria-hidden="true" className={`relative grid shrink-0 place-items-center overflow-hidden ${type === "event"
+              ? "h-11 w-11 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-300"
+              : "h-9 w-9 rounded-full bg-foreground/[0.06] text-muted-foreground"}`}>
               <Icon className="h-4 w-4" />
+              {image && (
+                <img key={image} src={image} alt="" decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  onError={event => { event.currentTarget.hidden = true; }} />
+              )}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-foreground">
+              <span className="block truncate text-sm font-semibold text-foreground">
                 {getResultTitle(item)}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {getResultMeta(item, type)}
-              </span>
+              {meta && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{meta}</span>}
             </span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/result:opacity-100 group-focus-visible/result:opacity-100" />
           </button>
-        ))}
-      </div>
-    </div>
+        );
+      })}
+    </section>
   );
 };
 
@@ -408,7 +416,7 @@ const Header = ({
   const mobileMenuLinkClass =
     "flex h-11 w-full items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/55 hover:text-foreground active:scale-[0.99]";
   const mobileIconButtonClass =
-    "h-9 w-9 rounded-full border border-border/45 bg-card/60 p-0 text-foreground shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/70 hover:text-foreground active:translate-y-0";
+    "h-auto w-auto m-2.5 p-0 nav-icon-action bg-transparent hover:bg-transparent text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground active:translate-y-0";
   const isDashboard =
     location.pathname.startsWith("/dashboard") ||
     location.pathname.startsWith("/organizer") ||
@@ -469,26 +477,17 @@ const Header = ({
     ? "text-[15px] font-medium text-white/80 transition-colors duration-200 hover:text-white light:text-muted-foreground light:hover:text-foreground"
     : "text-[15px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground";
   const landingExpandingButtonClass =
-    "group relative h-[42px] w-[42px] shrink-0 justify-start gap-0 overflow-hidden rounded-full border border-white/15 bg-black/40 px-[12px] text-white shadow-none transition-[width,gap,background-color,border-color,color,transform] duration-300 ease-out hover:w-[8.5rem] hover:-translate-y-0.5 hover:gap-2 hover:bg-white/20 hover:text-white focus-visible:w-[8.5rem] focus-visible:gap-2 focus-visible:ring-ring disabled:hover:w-[42px] disabled:hover:translate-y-0 disabled:hover:gap-0 light:border-border light:bg-card light:text-foreground light:hover:bg-muted light:hover:text-foreground";
+    "group relative h-auto w-4 mx-[calc(21px-0.5rem)] p-0 shrink-0 justify-start gap-0 overflow-hidden nav-icon-action bg-transparent hover:bg-transparent text-white shadow-none transition-[width,gap,color,transform] duration-300 ease-out hover:w-[calc(8.5rem-42px+1rem)] hover:-translate-y-0.5 hover:gap-2 hover:text-white focus-visible:w-[calc(8.5rem-42px+1rem)] focus-visible:gap-2 focus-visible:ring-ring disabled:hover:w-4 disabled:hover:translate-y-0 disabled:hover:gap-0 light:text-foreground light:hover:text-foreground";
   const actionButtonClass = isLandingPage
     ? landingExpandingButtonClass
-    : "group relative h-9 w-9 rounded-full border border-border/50 bg-card/55 p-0 text-foreground shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/70 hover:text-foreground focus-visible:ring-ring disabled:hover:translate-y-0";
+    : "group relative h-auto w-auto m-2.5 p-0 nav-icon-action bg-transparent hover:bg-transparent text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground focus-visible:ring-ring disabled:hover:translate-y-0";
   const expandingActionButtonClass = isLandingPage
     ? landingExpandingButtonClass
-    : "group h-9 w-9 justify-start gap-0 overflow-hidden rounded-full border border-border/50 bg-card/55 px-2.5 text-foreground shadow-[var(--shadow-card)] transition-[width,gap,background-color,border-color,color,transform] duration-300 ease-out hover:w-[7.75rem] hover:-translate-y-0.5 hover:gap-1.5 hover:bg-muted/70 hover:text-foreground focus-visible:w-[7.75rem] focus-visible:gap-1.5 focus-visible:ring-ring disabled:hover:w-9 disabled:hover:translate-y-0 disabled:hover:gap-0";
+    : "group h-auto w-4 mx-2.5 p-0 justify-start gap-0 overflow-hidden nav-icon-action bg-transparent hover:bg-transparent text-foreground transition-[width,gap,color,transform] duration-300 ease-out hover:w-[6.5rem] hover:-translate-y-0.5 hover:gap-1.5 hover:text-foreground focus-visible:w-[6.5rem] focus-visible:gap-1.5 focus-visible:ring-ring disabled:hover:w-4 disabled:hover:translate-y-0 disabled:hover:gap-0";
   const expandingActionLabelClass =
     "max-w-0 overflow-hidden whitespace-nowrap text-[13px] font-medium leading-none opacity-0 transition-[max-width,opacity] duration-300 ease-out group-hover:max-w-[5.75rem] group-hover:opacity-100 group-focus-visible:max-w-[5.75rem] group-focus-visible:opacity-100";
   const tooltipClass =
     "pointer-events-none absolute left-1/2 top-[calc(100%+0.55rem)] z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-border/50 bg-card px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-[var(--shadow-card)] transition-all duration-200 group-hover:translate-y-0.5 group-hover:opacity-100 group-focus-visible:translate-y-0.5 group-focus-visible:opacity-100";
-  const dropdownContentClass =
-    "rounded-xl border border-border/50 bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-xl";
-  const dropdownItemClass =
-    "cursor-pointer hover:bg-muted/55 focus:bg-muted/55";
-
-  const logoutItemClass = isLandingPage
-    ? "cursor-pointer text-destructive focus:bg-transparent focus:text-destructive focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-    : `${dropdownItemClass} text-destructive focus:text-destructive`;
-
   const renderSearchDropdown = (isMobile = false) => {
     if (!searchOpen || normalizedSearchQuery.length < HEADER_SEARCH_MIN_LENGTH) {
       return null;
@@ -496,23 +495,20 @@ const Header = ({
 
     return (
       <div
-        className={`z-50 overflow-hidden rounded-xl border border-border/50 bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-xl ${
+        onKeyDown={handleSearchKeyDown}
+        className={`z-50 flex max-h-[min(32rem,calc(100dvh-9rem))] flex-col gap-2 rounded-2xl bg-card p-2 text-foreground shadow-xl ring-1 ring-foreground/[0.08] ${
           isMobile
             ? "mt-2 w-full"
-            : "absolute right-0 top-full mt-2 w-[24rem]"
+            : "absolute right-0 top-full mt-3 w-[24rem]"
         }`}
       >
-        <div className="border-b border-border/40 px-3 py-2">
-          <p className="truncate text-xs text-muted-foreground">
-            Search results for <span className="text-foreground">"{normalizedSearchQuery}"</span>
-          </p>
-        </div>
-
-        <div className="max-h-[26rem] overflow-y-auto py-1">
+        <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pt-2">
           {searchLoading ? (
-            <TableSkeleton rows={3} columns={1} />
+            <div role="status" className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Searching…
+            </div>
           ) : searchError ? (
-            <div className="px-4 py-5 text-sm text-destructive">
+            <div role="alert" className="px-4 py-5 text-center text-sm text-destructive">
               {searchError}
             </div>
           ) : hasVisibleSearchResults ? (
@@ -527,7 +523,7 @@ const Header = ({
               <HeaderSearchSection
                 title="Artists"
                 type="artist"
-                icon={User}
+                icon={Mic2}
                 items={visibleSearchResults.artists}
                 onSelect={handleSearchResultSelect}
               />
@@ -540,8 +536,9 @@ const Header = ({
               />
             </>
           ) : (
-            <div className="px-4 py-5 text-sm text-muted-foreground">
-              No matching events, artists, or venues.
+            <div role="status" className="px-4 py-5 text-center text-sm text-muted-foreground">
+              <p className="truncate font-semibold text-foreground">No matches for “{normalizedSearchQuery}”</p>
+              <p className="mt-1 text-xs">Try another event, artist, or venue.</p>
             </div>
           )}
         </div>
@@ -550,12 +547,10 @@ const Header = ({
           type="button"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => navigateToBrowseSearch(normalizedSearchQuery)}
-          className="flex w-full items-center justify-between border-t border-border/40 px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/55 hover:text-foreground"
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-pink-500/10 px-3 py-2.5 text-sm font-semibold text-pink-700 transition-colors hover:bg-pink-500/15 focus-visible:ring-2 focus-visible:ring-pink-400 dark:text-pink-300"
         >
-          <span>View all results</span>
-          <span className="text-xs text-muted-foreground">
-            {totalSearchResults > 0 ? `${totalSearchResults} found` : "Browse events"}
-          </span>
+          {hasVisibleSearchResults && !searchLoading && !searchError ? `View all results (${totalSearchResults})` : "Search all events"}
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
     );
@@ -631,10 +626,10 @@ const Header = ({
           <form
             ref={desktopSearchRef}
             onSubmit={handleSearchSubmit}
-            className={`relative hidden ${isLandingPage ? "h-[42px]" : "h-9"} items-center justify-end rounded-full border ${
-              isLandingPage ? "border-white/15 bg-black/40 text-white light:border-border light:bg-card light:text-foreground" : "border-border/50 bg-card/55 shadow-[var(--shadow-card)]"
-            } transition-[width,background-color,border-color] duration-300 ease-out md:flex ${
-              desktopSearchExpanded ? "w-[19rem] lg:w-[20rem]" : isLandingPage ? "w-[42px]" : "w-9"
+            className={`relative hidden ${desktopSearchExpanded ? (isLandingPage ? "h-[42px]" : "h-9") : "h-auto"} items-center justify-end rounded-full ${
+              desktopSearchExpanded ? "bg-foreground/[0.09]" : "bg-transparent"
+            } transition-[width,margin,background-color] duration-300 ease-out md:flex ${
+              desktopSearchExpanded ? "w-[19rem] lg:w-[20rem]" : isLandingPage ? "w-4 mx-[calc(21px-0.5rem)]" : "w-4 mx-2.5"
             }`}
           >
             <input
@@ -649,7 +644,7 @@ const Header = ({
                 }
               }}
               onKeyDown={handleSearchKeyDown}
-              className={`min-w-0 bg-transparent pl-3 text-[13px] ${isLandingPage ? "text-white placeholder:text-white/60 light:text-foreground light:placeholder:text-muted-foreground" : "text-foreground placeholder:text-muted-foreground"} outline-none transition-all duration-300 ${
+              className={`min-w-0 bg-transparent ${desktopSearchExpanded ? "pl-3" : "pl-0"} text-[13px] ${isLandingPage ? "text-white placeholder:text-white/60 light:text-foreground light:placeholder:text-muted-foreground" : "text-foreground placeholder:text-muted-foreground"} outline-none transition-all duration-300 ${
                 desktopSearchExpanded
                   ? "w-full opacity-100"
                   : "w-0 opacity-0 pointer-events-none"
@@ -659,7 +654,7 @@ const Header = ({
             <button
               type="button"
               onClick={openDesktopSearch}
-              className={`group/search flex ${isLandingPage ? "h-[42px] w-[42px]" : "h-9 w-9"} shrink-0 items-center justify-center rounded-full ${isLandingPage ? "text-white hover:bg-white/20 light:text-foreground light:hover:bg-muted" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"} transition-all duration-200 hover:-translate-y-0.5`}
+              className={`group/search flex ${desktopSearchExpanded ? "px-3 h-full" : "nav-icon-action p-0"} shrink-0 items-center justify-center ${isLandingPage ? "text-white light:text-foreground" : "text-muted-foreground hover:text-foreground"} transition-all duration-200 hover:-translate-y-0.5`}
               aria-label="Search events"
               aria-expanded={desktopSearchExpanded}
             >
@@ -713,39 +708,21 @@ const Header = ({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className={`profile-initials-trigger ${isLandingPage ? "h-[38px] w-[38px]" : "h-8 w-8"}`}
+                        className={`nav-icon-action profile-initials-trigger h-auto w-auto ${isLandingPage ? "mx-2" : "mx-1.5"}`}
                         aria-label="Profile"
                       >
                         <span aria-hidden="true" className="profile-trigger-initials">{getInitials(contextUser?.name, contextUser?.email)}</span>
                         <span aria-hidden="true" className="profile-trigger-label">Profile</span>
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      className={`w-52 ${dropdownContentClass}`}
-                    >
-                      <DropdownMenuItem
-                        onClick={handleProfileNav}
-                        className={dropdownItemClass}
-                      >
-                        <span aria-hidden="true" className="mr-2 h-4 w-4 inline-flex shrink-0 items-center justify-center text-[10px] font-semibold leading-none profile-initials profile-initials-small">{getInitials(contextUser?.name, contextUser?.email)}</span>
-                        Profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={handleBookingsNav}
-                        className={dropdownItemClass}
-                      >
-                        <Ticket className="mr-2 h-4 w-4" />
-                        My Bookings
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={handleLogout}
-                        className={logoutItemClass}
-                      >
-                        <LogOut className="mr-2 h-4 w-4" />
-                        Logout
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
+                    <ProfileMenuContent
+                      user={contextUser}
+                      actions={[
+                        { label: "Profile", icon: User, onSelect: handleProfileNav },
+                        { label: "My bookings", icon: Ticket, onSelect: handleBookingsNav },
+                      ]}
+                      onLogout={handleLogout}
+                    />
                   </DropdownMenu>
                 </>
               ) : isPromoter ? (
@@ -754,39 +731,21 @@ const Header = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`profile-initials-trigger ${isLandingPage ? "h-[38px] w-[38px]" : "h-8 w-8"}`}
+                      className={`nav-icon-action profile-initials-trigger h-auto w-auto ${isLandingPage ? "mx-2" : "mx-1.5"}`}
                       aria-label="Profile"
                     >
                       <span aria-hidden="true" className="profile-trigger-initials">{getInitials(contextUser?.name, contextUser?.email)}</span>
                       <span aria-hidden="true" className="profile-trigger-label">Profile</span>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className={`w-56 ${dropdownContentClass}`}
-                  >
-                    <DropdownMenuItem
-                      onClick={() => navigate("/promoter/profile")}
-                      className={dropdownItemClass}
-                    >
-                      <span aria-hidden="true" className="mr-2 h-4 w-4 inline-flex shrink-0 items-center justify-center text-[10px] font-semibold leading-none profile-initials profile-initials-small">{getInitials(contextUser?.name, contextUser?.email)}</span>
-                      My Profile
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => navigate("/promoter/dashboard")}
-                      className={dropdownItemClass}
-                    >
-                      <Settings className="mr-2 h-4 w-4" />
-                      Dashboard
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={handleLogout}
-                      className={logoutItemClass}
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
+                  <ProfileMenuContent
+                    user={contextUser}
+                    actions={[
+                      { label: "My profile", icon: User, onSelect: () => navigate("/promoter/profile") },
+                      { label: "Dashboard", icon: LayoutDashboard, onSelect: () => navigate("/promoter/dashboard") },
+                    ]}
+                    onLogout={handleLogout}
+                  />
                 </DropdownMenu>
               ) : (
                 <>
@@ -805,7 +764,7 @@ const Header = ({
                     size="icon"
                     onClick={handleLogout}
                     className={isLandingPage
-                      ? "group relative h-[42px] w-[42px] shrink-0 rounded-full border border-white/15 bg-black/40 text-destructive hover:bg-black/40 hover:text-destructive light:border-border light:bg-card light:hover:bg-card"
+                      ? "group relative h-auto w-auto mx-[calc(21px-0.5rem)] p-0 shrink-0 nav-icon-action bg-transparent hover:bg-transparent text-destructive hover:text-destructive"
                       : `${actionButtonClass} text-destructive hover:text-destructive`}
                     aria-label="Logout"
                     title={isLandingPage ? undefined : "Logout"}
@@ -818,7 +777,7 @@ const Header = ({
             </>
           ) : isLandingPage ? (
             <>
-              <Link to="/browse-events">
+              <Link className="inline-flex" to="/browse-events">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -854,7 +813,7 @@ const Header = ({
             </Button>
           )}
           {isLandingPage && (
-            <ThemeToggle presentation="navbar" className="hidden md:inline-flex" />
+            <ThemeToggle presentation="navbar" className="nav-icon-action hidden mx-[0.5625rem] h-auto w-auto p-0 md:inline-flex" />
           )}
         </div>
 
@@ -915,7 +874,7 @@ const Header = ({
         >
           <form
             onSubmit={handleSearchSubmit}
-            className="flex items-center gap-2 rounded-full border border-border/50 bg-background/60 px-3 py-2"
+            className="flex items-center gap-2 rounded-full bg-foreground/[0.09] px-3 py-2"
           >
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
@@ -995,7 +954,7 @@ const Header = ({
                 {resolvedIsAuthenticated ? (
                   <>
                     <div className={mobileSectionClass}>
-                      <div className={mobileSectionLabelClass}>Account</div>
+                      <AccountIdentity user={contextUser} />
                       <div className="space-y-1">
                         {isAttendee ? (
                           <>
@@ -1090,7 +1049,7 @@ const Header = ({
                   </>
                 ) : (
                   <div className={mobileSectionClass}>
-                    <div className={mobileSectionLabelClass}>Account</div>
+                    <AccountIdentity user={contextUser} />
                     <Button
                       variant="default"
                       onClick={() => {

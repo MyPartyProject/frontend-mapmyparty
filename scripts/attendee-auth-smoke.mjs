@@ -87,10 +87,27 @@ try {
   await evaluate('history.forward()');
   await until('!!document.querySelector(".attendee-auth-modal input[autocomplete=one-time-code]")');
   await evaluate('document.querySelector("input[autocomplete=one-time-code]").focus()');
-  await send("Input.insertText", { text: "123456" });
+  await send("Input.insertText", { text: "1a#45b" });
+  assert.equal(await evaluate('document.querySelector("#attendee-email-code").value'), "");
+  for (const invalidPaste of ["abcdef", "123456x", "1234567", "12 345"]) {
+    assert.equal(await evaluate(`(() => {
+      const data = new DataTransfer();
+      data.setData("text/plain", ${JSON.stringify(invalidPaste)});
+      return document.querySelector("#attendee-email-code").dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })
+      );
+    })()`), false);
+  }
+  await send("Input.insertText", { text: "01234" });
+  assert.equal(await evaluate('document.querySelector("#attendee-email-code").form.querySelector("button").disabled'), true);
+  await send("Input.insertText", { text: "5" });
+  const verifyButton = 'document.querySelector("#attendee-email-code").form.querySelector("button")';
+  await until(`!${verifyButton}.disabled`);
+  assert.equal(writes.some(request => request.path.endsWith("/attendee/verify-otp")), false);
+  await evaluate(`${verifyButton}.click()`);
   await until('location.pathname === "/dashboard"');
   assert.deepEqual(writes.filter(x => x.path.includes("/attendee/")).map(x => x.body),
-    [{email: "test@example.com"}, {email: "test@example.com", otp: "123456"}]);
+    [{email: "test@example.com"}, {email: "test@example.com", otp: "012345"}]);
   await evaluate('sessionStorage.setItem("pendingBooking", JSON.stringify({ timestamp: Date.now(), ticketQuantities: {ticket:2}, returnUrl: "/events/demo/music?source=link" }))');
   await visit("/auth/google/callback?success=true&intent=attendee");
   await until('!!document.querySelector("#fullName")');
@@ -121,6 +138,8 @@ try {
   await until('!!document.querySelector("input[autocomplete=one-time-code]")');
   await evaluate('document.querySelector("input[autocomplete=one-time-code]").focus()');
   await send("Input.insertText", { text: "123456" });
+  await until(`!${verifyButton}.disabled`);
+  await evaluate(`${verifyButton}.click()`);
   await until('document.querySelector("#email")?.value === "test@example.com" && !!document.querySelector("#fullName")');
   signedIn = false;
   await visit("/auth?type=organizer");

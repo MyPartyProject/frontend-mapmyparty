@@ -1,3 +1,4 @@
+import ProfileMenuContent from "@/components/ProfileMenuContent";
 import { InlineSkeleton, EventCardSkeleton, ProfileSkeleton, TableSkeleton } from "@/components/loading/LoadingStates";
 import { getInitials } from "@/utils/userInitials";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -10,7 +11,6 @@ import {
   User as UserIcon,
   Loader2,
   Ticket,
-  LogOut,
   Compass,
   LifeBuoy,
 } from "lucide-react";
@@ -19,10 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -446,6 +442,12 @@ const NewUserDashboard = () => {
     return location.pathname.startsWith(path);
   };
 
+  const profileActions = [
+    { label: "Profile", icon: UserIcon, onSelect: () => navigate("/dashboard/profile") },
+    { label: "My bookings", icon: Ticket, onSelect: () => navigate("/dashboard/bookings") },
+    { label: "Support", icon: LifeBuoy, onSelect: () => navigate("/dashboard/support") },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#050510] text-white light:bg-background light:text-foreground">
       {/* ── Desktop Header ── */}
@@ -576,44 +578,12 @@ const NewUserDashboard = () => {
                 <ChevronDown className="h-3.5 w-3.5 text-white/40 ml-1 light:text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 bg-[#12121a] border-white/[0.08] text-white rounded-xl shadow-2xl light:bg-card light:border-border light:text-foreground" align="end">
-              <DropdownMenuLabel className="font-normal px-3 py-3">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-9 w-9">
-                    <AvatarImage src={userInfo.avatar} />
-                    <AvatarFallback className="profile-initials">
-                      {getInitials(userInfo.name, userInfo.email)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white truncate light:text-foreground">{userInfo.name}</p>
-                    <p className="text-xs text-white/40 truncate light:text-muted-foreground">{userInfo.email}</p>
-                  </div>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-white/[0.06] light:bg-muted" />
-              <DropdownMenuItem onClick={() => navigate("/dashboard/profile")} className="cursor-pointer text-white/70 hover:text-white focus:text-white focus:bg-white/[0.06] px-3 py-2 light:text-muted-foreground light:hover:text-foreground light:focus:text-foreground light:focus:bg-muted">
-                <UserIcon className="mr-2.5 h-4 w-4" />
-                Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/dashboard/bookings")} className="cursor-pointer text-white/70 hover:text-white focus:text-white focus:bg-white/[0.06] px-3 py-2 light:text-muted-foreground light:hover:text-foreground light:focus:text-foreground light:focus:bg-muted">
-                <Ticket className="mr-2.5 h-4 w-4" />
-                My Bookings
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/dashboard/support")} className="cursor-pointer text-white/70 hover:text-white focus:text-white focus:bg-white/[0.06] px-3 py-2 light:text-muted-foreground light:hover:text-foreground light:focus:text-foreground light:focus:bg-muted">
-                <LifeBuoy className="mr-2.5 h-4 w-4" />
-                Support
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-white/[0.06] light:bg-muted" />
-              <DropdownMenuItem
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="cursor-pointer text-red-400 hover:text-red-300 focus:text-red-300 focus:bg-red-500/10 px-3 py-2 disabled:opacity-50 light:text-destructive light:hover:text-destructive light:focus:text-destructive"
-              >
-                {isLoggingOut ? <Loader2 className="mr-2.5 h-4 w-4 animate-spin" /> : <LogOut className="mr-2.5 h-4 w-4" />}
-                {isLoggingOut ? "Logging out..." : "Log out"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
+            <ProfileMenuContent
+              user={userInfo}
+              actions={profileActions}
+              isLoggingOut={isLoggingOut}
+              onLogout={handleLogout}
+            />
           </DropdownMenu>
         </div>
       </header>
@@ -630,7 +600,7 @@ const NewUserDashboard = () => {
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+              <Button aria-label="Account menu" variant="ghost" size="icon" className="h-8 w-8 rounded-full">
                 <Avatar className="navbar-profile-avatar h-6 w-6">
                   <AvatarImage src={userInfo.avatar} />
                   <AvatarFallback className="profile-initials">
@@ -639,21 +609,12 @@ const NewUserDashboard = () => {
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-52 bg-[#12121a] border-white/[0.08] text-white rounded-xl shadow-2xl light:bg-card light:border-border light:text-foreground" align="end">
-              <DropdownMenuLabel className="font-normal px-3 py-2.5">
-                <p className="text-sm font-semibold text-white truncate light:text-foreground">{userInfo.name}</p>
-                <p className="text-xs text-white/40 truncate light:text-muted-foreground">{userInfo.email}</p>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-white/[0.06] light:bg-muted" />
-              <DropdownMenuItem
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="cursor-pointer text-red-400 focus:text-red-300 focus:bg-red-500/10 px-3 py-2 disabled:opacity-50 light:text-destructive light:focus:text-destructive"
-              >
-                {isLoggingOut ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogOut className="mr-2 h-4 w-4" />}
-                {isLoggingOut ? "Logging out..." : "Log out"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
+            <ProfileMenuContent
+              user={userInfo}
+              actions={profileActions}
+              isLoggingOut={isLoggingOut}
+              onLogout={handleLogout}
+            />
           </DropdownMenu>
         </div>
       </header>
